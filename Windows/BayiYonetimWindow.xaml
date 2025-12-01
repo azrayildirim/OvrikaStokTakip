@@ -1,0 +1,386 @@
+<Window x:Class="OvrikaStokTakip.Windows.BayiYonetimWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Bayi Yönetimi" 
+        Height="700" Width="1100"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BackgroundColor}"
+        ResizeMode="CanResize"
+        Icon="/Images/OvrikaLogo.png">
+    <Window.Resources>
+        <!-- Fade In Animation -->
+        <Storyboard x:Key="FadeInAnimation">
+            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                           From="0" To="1" Duration="0:0:0.3"/>
+        </Storyboard>
+    </Window.Resources>
+    
+    <Window.Triggers>
+        <EventTrigger RoutedEvent="Window.Loaded">
+            <BeginStoryboard Storyboard="{StaticResource FadeInAnimation}"/>
+        </EventTrigger>
+    </Window.Triggers>
+
+    
+    <Grid Margin="25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header Section -->
+        <Grid Grid.Row="0" Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            
+            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource OvrikaTitleText}"
+                          Margin="0,0,0,5">
+                    <Run Text="🏢" FontSize="28"/>
+                    <Run Text="Bayi Yönetimi"/>
+                </TextBlock>
+                <TextBlock Text="Bayilerinizi görüntüleyin, yönetin ve analiz edin" 
+                          Style="{StaticResource OvrikaSubtitleText}"/>
+            </StackPanel>
+            
+            <Button Grid.Column="1" 
+                   Name="btnYeniBayi" 
+                   Content="➕  Yeni Bayi Ekle" 
+                   Click="BtnYeniBayi_Click"
+                   Style="{StaticResource OvrikaPrimaryButton}"
+                   Width="170"
+                   Height="45"
+                   FontSize="15"/>
+        </Grid>
+
+        <!-- Stats Cards Section -->
+        <Grid Grid.Row="1" Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- Total Bayiler Card -->
+            <Border Grid.Column="0" Style="{StaticResource OvrikaCard}" Margin="0,0,10,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Toplam Bayi" 
+                                  FontSize="13" 
+                                  Foreground="{StaticResource TextSecondaryColor}"
+                                  Margin="0,0,0,8"/>
+                        <TextBlock Name="txtToplamBayi"
+                                  Text="0" 
+                                  FontSize="28" 
+                                  FontWeight="Bold"
+                                  Foreground="{StaticResource PrimaryColor}"/>
+                    </StackPanel>
+                    
+                    <Border Grid.Column="1" 
+                           Background="{StaticResource PrimaryLightColor}"
+                           CornerRadius="12"
+                           Width="50" Height="50"
+                           VerticalAlignment="Center">
+                        <TextBlock Text="🏢" 
+                                  FontSize="24" 
+                                  HorizontalAlignment="Center" 
+                                  VerticalAlignment="Center"/>
+                    </Border>
+                </Grid>
+            </Border>
+            
+            <!-- Active Bayiler Card -->
+            <Border Grid.Column="1" Style="{StaticResource OvrikaCard}" Margin="5,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Aktif Bayiler" 
+                                  FontSize="13" 
+                                  Foreground="{StaticResource TextSecondaryColor}"
+                                  Margin="0,0,0,8"/>
+                        <TextBlock Name="txtAktifBayi"
+                                  Text="0" 
+                                  FontSize="28" 
+                                  FontWeight="Bold"
+                                  Foreground="{StaticResource SuccessColor}"/>
+                    </StackPanel>
+                    
+                    <Border Grid.Column="1" 
+                           Background="#E8F5E9"
+                           CornerRadius="12"
+                           Width="50" Height="50"
+                           VerticalAlignment="Center">
+                        <TextBlock Text="✅" 
+                                  FontSize="24" 
+                                  HorizontalAlignment="Center" 
+                                  VerticalAlignment="Center"/>
+                    </Border>
+                </Grid>
+            </Border>
+            
+            <!-- Recent Activity Card -->
+            <Border Grid.Column="2" Style="{StaticResource OvrikaCard}" Margin="10,0,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Bu Ay Eklenen" 
+                                  FontSize="13" 
+                                  Foreground="{StaticResource TextSecondaryColor}"
+                                  Margin="0,0,0,8"/>
+                        <TextBlock Name="txtBuAyEklenen"
+                                  Text="0" 
+                                  FontSize="28" 
+                                  FontWeight="Bold"
+                                  Foreground="{StaticResource InfoColor}"/>
+                    </StackPanel>
+                    
+                    <Border Grid.Column="1" 
+                           Background="#E0F7FA"
+                           CornerRadius="12"
+                           Width="50" Height="50"
+                           VerticalAlignment="Center">
+                        <TextBlock Text="📈" 
+                                  FontSize="24" 
+                                  HorizontalAlignment="Center" 
+                                  VerticalAlignment="Center"/>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Search and Filter Section -->
+        <Border Grid.Row="2" Style="{StaticResource OvrikaCard}" Margin="0,0,0,20">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                
+                <Grid Grid.Column="0">
+                    <TextBox Name="txtArama" 
+                            Style="{StaticResource OvrikaTextBox}"
+                            Height="44"
+                            VerticalAlignment="Center"/>
+                    <TextBlock Text="🔍  Bayi ara (Ad, Telefon, Email)..." 
+                              IsHitTestVisible="False"
+                              VerticalAlignment="Center"
+                              Margin="15,0,0,0"
+                              Foreground="{StaticResource TextSecondaryColor}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text, ElementName=txtArama}" Value="">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+                
+                <Button Grid.Column="1" 
+                       Content="🔄  Yenile"
+                       Style="{StaticResource OvrikaSecondaryButton}"
+                       Margin="10,0,0,0"
+                       Width="120"
+                       Click="BtnYenile_Click"/>
+            </Grid>
+        </Border>
+
+        <!-- DataGrid Section -->
+        <Border Grid.Row="3" Style="{StaticResource OvrikaCard}">
+          
+                <!-- DataGrid Header -->
+        
+            <!-- DataGrid -->
+                <DataGrid Name="dgBayiler" 
+                          AutoGenerateColumns="False"
+IsReadOnly="True"
+GridLinesVisibility="All"
+HorizontalGridLinesBrush="#757575"
+VerticalGridLinesBrush="#757575"
+HeadersVisibility="All"
+CanUserResizeColumns="True"
+CanUserSortColumns="True"
+SelectionMode="Single"
+Background="White"
+AlternatingRowBackground="#FAFAFA"
+BorderThickness="0"
+FontSize="13"
+RowHeight="50"
+ClipToBounds="False">
+
+                    <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="ID" Width="60">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding BayiId}" 
+                       FontSize="16" 
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+               
+                        
+                        <DataGridTextColumn Header="Bayi Adı" Binding="{Binding BayiAdi}" Width="*" MinWidth="200">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontSize" Value="14"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        
+                        <DataGridTextColumn Header="Telefon" Binding="{Binding Telefon}" Width="150">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{StaticResource TextSecondaryColor}"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        
+                        <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="250">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{StaticResource TextSecondaryColor}"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        
+                        <DataGridTemplateColumn Header="İşlemler" Width="150" ClipboardContentBinding="{x:Null}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" 
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               ClipToBounds="False">
+                                        <Button Name="btnDuzenle"
+                                               Content="✏️" 
+                                               Click="BtnDuzenle_Click" 
+                                               Tag="{Binding BayiId}"
+                                               Background="#2196F3"
+                                               Foreground="White"
+                                               Width="30"
+                                               Height="28"
+                                               Padding="0"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               BorderThickness="0"
+                                               Cursor="Hand"
+                                               Margin="0,0,8,0"
+                                               ToolTip="Düzenle">
+                                            <Button.Style>
+                                                <Style TargetType="Button">
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="Button">
+                                                                <Border Background="{TemplateBinding Background}"
+                                                                       CornerRadius="4">
+                                                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                                                    VerticalAlignment="Center"/>
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter Property="Opacity" Value="0.8"/>
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+                                        <Button Name="btnSil"
+                                               Content="🗑️" 
+                                               Click="BtnSil_Click" 
+                                               Tag="{Binding BayiId}"
+                                               Background="#F44336"
+                                               Foreground="White"
+                                               Width="30"
+                                               Height="28"
+                                               Padding="0"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               BorderThickness="0"
+                                               Cursor="Hand"
+                                               ToolTip="Sil">
+                                            <Button.Style>
+                                                <Style TargetType="Button">
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="Button">
+                                                                <Border Background="{TemplateBinding Background}"
+                                                                       CornerRadius="4">
+                                                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                                                    VerticalAlignment="Center"/>
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter Property="Opacity" Value="0.8"/>
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                    <!-- Satır stilleri -->
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="Background" Value="{Binding RowBackground}"/>
+                        </Style>
+                    </DataGrid.RowStyle>
+
+                    <!-- Seçili satır rengi -->
+                    <DataGrid.CellStyle>
+                        <Style TargetType="DataGridCell">
+                            <Style.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="#F3E5F5"/>
+                                    <Setter Property="Foreground" Value="#6A1B9A"/>
+                                    <Setter Property="BorderBrush" Value="#CE93D8"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                </Trigger>
+                            </Style.Triggers>
+                            <Setter Property="BorderBrush" Value="Transparent"/>
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                        </Style>
+                    </DataGrid.CellStyle>
+                </DataGrid>
+           
+        </Border>
+    </Grid>
+</Window>
+

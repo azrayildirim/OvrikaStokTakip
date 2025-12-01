@@ -1,0 +1,91 @@
+<Window x:Class="OvrikaStokTakip.Windows.BayiWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Bayi Paneli" 
+        Height="600" Width="1000"
+        WindowStartupLocation="CenterScreen"
+        Background="#FAFAFA"
+        Icon="/Images/OvrikaLogo.png">
+    <Window.Resources>
+        <SolidColorBrush x:Key="AccentBrush" Color="#4CAF50" />
+        <SolidColorBrush x:Key="LightAccentBrush" Color="#E8F5E9" />
+        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#424242" />
+    </Window.Resources>
+    
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="{StaticResource AccentBrush}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                
+                <TextBlock Grid.Column="0" Text="BAYİ PANELİ" 
+                          FontSize="20" FontWeight="Bold" 
+                          Foreground="White" 
+                          VerticalAlignment="Center" 
+                          Margin="20,0"/>
+                
+                <StackPanel Grid.Column="1" Orientation="Horizontal" 
+                           VerticalAlignment="Center" Margin="20,0">
+                    <TextBlock Name="txtKullaniciAdi" 
+                              Foreground="White" 
+                              VerticalAlignment="Center" 
+                              Margin="0,0,15,0"/>
+                    <Button Name="btnCikis" Content="Çıkış" 
+                           Click="BtnCikis_Click"
+                           Background="#66BB6A" 
+                           Foreground="White" 
+                           BorderThickness="0" 
+                           Padding="15,5" 
+                           Cursor="Hand"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Content -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Sidebar Menu -->
+            <Border Grid.Column="0" Background="{StaticResource LightAccentBrush}" BorderBrush="#C8E6C9" BorderThickness="0,0,1,0">
+                <StackPanel Margin="10,20">
+                    <Button Name="btnBayiStok" 
+                           Content="📦 Stoklarım" 
+                           Click="BtnBayiStok_Click"
+                           Background="Transparent"
+                           Foreground="{StaticResource PrimaryTextBrush}"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           HorizontalContentAlignment="Left"
+                           Padding="15,10"
+                           Margin="0,0,0,5"
+                           BorderThickness="0"
+                           Cursor="Hand"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Main Content -->
+            <Grid Grid.Column="1" Margin="20">
+                <TextBlock Text="Bayi Paneli" 
+                          FontSize="18" 
+                          Foreground="{StaticResource PrimaryTextBrush}"
+                          VerticalAlignment="Center"
+                          HorizontalAlignment="Center"/>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
+

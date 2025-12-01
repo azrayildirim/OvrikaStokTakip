@@ -1,0 +1,58 @@
+<Window x:Class="OvrikaStokTakip.Windows.StogaEkleWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Stoğa Ekle" 
+        Height="600" Width="1000"
+        WindowStartupLocation="CenterScreen"
+        Background="#FAFAFA"
+        Icon="/Images/OvrikaLogo.png">
+    <Window.Resources>
+        <SolidColorBrush x:Key="AccentBrush" Color="#673AB7" />
+        <SolidColorBrush x:Key="LightAccentBrush" Color="#EDE7F6" />
+        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#424242" />
+        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#757575" />
+        <SolidColorBrush x:Key="CardBackground" Color="#FFFFFF" />
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Eklenecek Ürünler (Tamamlanan ve Basit Ürünler)" FontWeight="Bold" FontSize="18" Margin="0,0,0,10" Foreground="{StaticResource PrimaryTextBrush}"/>
+        
+        <DataGrid x:Name="ReadyProductsGrid" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" Margin="0,0,0,20"
+                  Background="White" BorderThickness="1" BorderBrush="#EEEEEE" RowHeight="35">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Stok Kodu" Binding="{Binding StokKarti.StokKodu}" Width="*"/>
+                <DataGridTextColumn Header="Ürün Adı" Binding="{Binding StokKarti.StokAdi}" Width="2*"/>
+                <DataGridTextColumn Header="Adet" Binding="{Binding Adet}" Width="Auto"/>
+                <DataGridTextColumn Header="Durum" Binding="{Binding Durum}" Width="Auto"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock Grid.Row="2" Text="Tamamlanmamış / Artan Parçalar" FontWeight="Bold" FontSize="18" Margin="0,0,0,10" Foreground="{StaticResource PrimaryTextBrush}"/>
+
+        <DataGrid x:Name="IncompletePartsGrid" Grid.Row="3" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" Margin="0,0,0,20"
+                  Background="White" BorderThickness="1" BorderBrush="#EEEEEE" RowHeight="35">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Parça Kodu" Binding="{Binding Parca.StokKodu}" Width="*"/>
+                <DataGridTextColumn Header="Parça Adı" Binding="{Binding Parca.StokAdi}" Width="2*"/>
+                <DataGridTextColumn Header="Mevcut Adet" Binding="{Binding MevcutAdet}" Width="Auto"/>
+                <DataGridTextColumn Header="Ana Ürün" Binding="{Binding AnaUrunStokKodu}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button x:Name="AddButton" Content="Seçilenleri Stoğa Ekle" Click="AddButton_Click" Padding="20,10" Background="#4CAF50" Foreground="White" Margin="0,0,10,0" FontWeight="Bold" BorderThickness="0"/>
+            <Button x:Name="CloseButton" Content="İptal" Click="CloseButton_Click" Padding="20,10" Background="#F5F5F5" Foreground="#424242" BorderThickness="0"/>
+        </StackPanel>
+    </Grid>
+</Window>

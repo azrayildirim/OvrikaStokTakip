@@ -1,0 +1,2 @@
+ALTER TABLE stok_kartlari DROP COLUMN IF EXISTS birim;
+ALTER TABLE stok_kartlari DROP COLUMN IF EXISTS fiyat;
