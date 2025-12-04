@@ -238,21 +238,82 @@
                 </DataGrid.RowStyle>
                 
                 <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="Tip" Width="80" IsReadOnly="True" CanUserSort="False">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock FontSize="20" 
+                                              VerticalAlignment="Center" 
+                                              HorizontalAlignment="Center"
+                                              TextAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="📦"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding StokKarti.AnaUrunMu}" Value="False">
+                                                        <Setter Property="Text" Value=""/>
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding StokKarti}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn Header="Sıra" Width="60" SortMemberPath="FaturaDetayId">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="HorizontalAlignment" Value="Center"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding StokKarti.AnaUrunMu}" Value="False">
+                                        <Setter Property="Foreground" Value="#E53935"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Header="Stok Kodu" Binding="{Binding StokKarti.StokKodu}" Width="150" SortMemberPath="StokKarti.StokKodu"/>
-                    <DataGridTextColumn Header="Ürün Adı" Binding="{Binding StokKarti.StokAdi}" Width="*" SortMemberPath="StokKarti.StokAdi"/>
+                    <DataGridTextColumn Header="Stok Kodu" Binding="{Binding StokKarti.StokKodu}" Width="150" SortMemberPath="StokKarti.StokKodu">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding StokKarti.AnaUrunMu}" Value="False">
+                                        <Setter Property="Foreground" Value="#E53935"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="Ürün Adı" Binding="{Binding StokKarti.StokAdi}" Width="*" SortMemberPath="StokKarti.StokAdi">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding StokKarti.AnaUrunMu}" Value="False">
+                                        <Setter Property="Margin" Value="20,0,0,0"/>
+                                        <Setter Property="FontStyle" Value="Italic"/>
+                                        <Setter Property="Foreground" Value="#E53935"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
                     <DataGridTextColumn Header="Miktar" Binding="{Binding Miktar, StringFormat='{}{0:N0}'}" Width="100" SortMemberPath="Miktar">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="HorizontalAlignment" Value="Right"/>
                                 <Setter Property="FontWeight" Value="SemiBold"/>
                                 <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding StokKarti.AnaUrunMu}" Value="False">
+                                        <Setter Property="Foreground" Value="#E53935"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
@@ -260,6 +321,11 @@
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="HorizontalAlignment" Value="Right"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding StokKarti.AnaUrunMu}" Value="False">
+                                        <Setter Property="Foreground" Value="#E53935"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
@@ -269,6 +335,11 @@
                                 <Setter Property="HorizontalAlignment" Value="Right"/>
                                 <Setter Property="FontWeight" Value="SemiBold"/>
                                 <Setter Property="Foreground" Value="{StaticResource SuccessBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding StokKarti.AnaUrunMu}" Value="False">
+                                        <Setter Property="Foreground" Value="#E53935"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
@@ -316,5 +387,6 @@
         </StackPanel>
     </Grid>
 </Window>
+
 
 

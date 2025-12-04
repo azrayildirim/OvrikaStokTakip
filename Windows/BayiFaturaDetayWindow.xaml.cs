@@ -78,8 +78,45 @@ namespace OvrikaStokTakip.Windows
                 decimal toplamTutar = detaylar.Sum(d => d.Tutar);
                 txtToplamTutar.Text = $"{toplamTutar:N2} ₺";
 
+                // Ana ürünleri ve alt ürünlerini grupla ve sırala
+                var anaUrunler = detaylar.Where(d => d.StokKarti?.AnaUrunMu == true)
+                    .OrderBy(d => d.StokKarti?.StokAdi ?? "")
+                    .ToList();
+                
+                var altUrunler = detaylar.Where(d => d.StokKarti?.AnaUrunMu == false)
+                    .OrderBy(d => d.StokKarti?.UstUrunStokKodu ?? "")
+                    .ThenBy(d => d.StokKarti?.StokAdi ?? "")
+                    .ToList();
+
+                var siralanmisDetaylar = new List<FaturaDetay>();
+                
+                foreach (var anaUrun in anaUrunler)
+                {
+                    siralanmisDetaylar.Add(anaUrun);
+                    
+                    // Bu ana ürünün alt ürünlerini ekle
+                    var buAnaUrununAltUrunleri = altUrunler
+                        .Where(a => a.StokKarti?.UstUrunStokKodu == anaUrun.StokKarti?.StokKodu)
+                        .ToList();
+                    
+                    foreach (var altUrun in buAnaUrununAltUrunleri)
+                    {
+                        siralanmisDetaylar.Add(altUrun);
+                    }
+                }
+                
+                // Alt ürünü olmayan stokları da ekle (eğer varsa)
+                var eklenmeyenAltUrunler = altUrunler
+                    .Where(a => !siralanmisDetaylar.Contains(a))
+                    .ToList();
+                
+                foreach (var stok in eklenmeyenAltUrunler)
+                {
+                    siralanmisDetaylar.Add(stok);
+                }
+
                 // DataGrid'i doldur
-                dgDetaylar.ItemsSource = new ObservableCollection<FaturaDetay>(detaylar);
+                dgDetaylar.ItemsSource = new ObservableCollection<FaturaDetay>(siralanmisDetaylar);
             }
             catch (Exception ex)
             {
@@ -153,5 +190,6 @@ namespace OvrikaStokTakip.Windows
         }
     }
 }
+
 
 

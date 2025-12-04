@@ -41,7 +41,44 @@ namespace OvrikaStokTakip.Windows
                 _tumStoklar.Clear();
                 _filtreliStoklar.Clear();
 
-                foreach (var stok in stoklar)
+                // Ana ürünleri ve alt ürünlerini grupla ve sırala
+                var anaUrunler = stoklar.Where(s => s.StokKarti?.AnaUrunMu == true)
+                    .OrderBy(s => s.StokKarti?.StokAdi ?? "")
+                    .ToList();
+                
+                var altUrunler = stoklar.Where(s => s.StokKarti?.AnaUrunMu == false)
+                    .OrderBy(s => s.StokKarti?.UstUrunStokKodu ?? "")
+                    .ThenBy(s => s.StokKarti?.StokAdi ?? "")
+                    .ToList();
+
+                var siralanmisStoklar = new List<BayiStok>();
+                
+                foreach (var anaUrun in anaUrunler)
+                {
+                    siralanmisStoklar.Add(anaUrun);
+                    
+                    // Bu ana ürünün alt ürünlerini ekle
+                    var buAnaUrununAltUrunleri = altUrunler
+                        .Where(a => a.StokKarti?.UstUrunStokKodu == anaUrun.StokKarti?.StokKodu)
+                        .ToList();
+                    
+                    foreach (var altUrun in buAnaUrununAltUrunleri)
+                    {
+                        siralanmisStoklar.Add(altUrun);
+                    }
+                }
+                
+                // Alt ürünü olmayan stokları da ekle (eğer varsa)
+                var eklenmeyenAltUrunler = altUrunler
+                    .Where(a => !siralanmisStoklar.Contains(a))
+                    .ToList();
+                
+                foreach (var stok in eklenmeyenAltUrunler)
+                {
+                    siralanmisStoklar.Add(stok);
+                }
+
+                foreach (var stok in siralanmisStoklar)
                 {
                     _tumStoklar.Add(stok);
                     _filtreliStoklar.Add(stok);

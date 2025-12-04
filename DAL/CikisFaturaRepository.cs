@@ -139,7 +139,7 @@ namespace OvrikaStokTakip.DAL
             // irsaliye_detaylari tablosundan çıkış irsaliyesi detaylarını al
             const string query = @"
                 SELECT id.irsaliye_detay_id, id.irsaliye_id, id.stok_karti_id, id.miktar,
-                       sk.stok_kodu, sk.stok_adi, sk.urun_kodu, sk.barkod
+                       sk.stok_kodu, sk.stok_adi, sk.urun_kodu, sk.barkod, sk.ust_urun_stok_kodu
                 FROM irsaliye_detaylari id
                 INNER JOIN stok_kartlari sk ON id.stok_karti_id = sk.stok_karti_id
                 WHERE id.irsaliye_id = @IrsaliyeId
@@ -165,7 +165,8 @@ namespace OvrikaStokTakip.DAL
                         StokKodu = reader.GetString(4),
                         StokAdi = reader.GetString(5),
                         UrunKodu = reader.IsDBNull(6) ? null : reader.GetString(6),
-                        Barkod = reader.IsDBNull(7) ? null : reader.GetString(7)
+                        Barkod = reader.IsDBNull(7) ? null : reader.GetString(7),
+                        UstUrunStokKodu = reader.IsDBNull(8) ? null : reader.GetString(8)
                     }
                 });
             }

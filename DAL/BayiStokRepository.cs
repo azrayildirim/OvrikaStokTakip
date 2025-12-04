@@ -23,11 +23,12 @@ namespace OvrikaStokTakip.DAL
                     MAX(h.hareket_tarihi) AS son_hareket_tarihi,
                     sk.stok_kodu,
                     sk.stok_adi,
-                    sk.barkod
+                    sk.barkod,
+                    sk.ust_urun_stok_kodu
                 FROM stok_hareketleri h
                 INNER JOIN stok_kartlari sk ON h.stok_karti_id = sk.stok_karti_id
                 WHERE h.bayi_id = @BayiId
-                GROUP BY h.bayi_id, h.stok_karti_id, sk.stok_kodu, sk.stok_adi, sk.barkod
+                GROUP BY h.bayi_id, h.stok_karti_id, sk.stok_kodu, sk.stok_adi, sk.barkod, sk.ust_urun_stok_kodu
                 HAVING SUM(CASE WHEN h.hareket_tipi = 1 THEN h.miktar ELSE -h.miktar END) > 0
                 ORDER BY sk.stok_adi;";
 
@@ -54,7 +55,8 @@ namespace OvrikaStokTakip.DAL
                         StokKartiId = reader.GetInt32(1),
                         StokKodu = reader.GetString(4),
                         StokAdi = reader.GetString(5),
-                        Barkod = reader.IsDBNull(6) ? null : reader.GetString(6)
+                        Barkod = reader.IsDBNull(6) ? null : reader.GetString(6),
+                        UstUrunStokKodu = reader.IsDBNull(7) ? null : reader.GetString(7)
                     }
                 });
             }

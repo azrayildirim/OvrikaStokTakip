@@ -198,7 +198,7 @@ namespace OvrikaStokTakip.DAL
 
             const string query = @"
                 SELECT fd.fatura_detay_id, fd.fatura_id, fd.stok_karti_id, fd.miktar, fd.birim_fiyat,
-                       sk.stok_kodu, sk.stok_adi, sk.barkod
+                       sk.stok_kodu, sk.stok_adi, sk.barkod, sk.ust_urun_stok_kodu
                 FROM fatura_detaylari fd
                 INNER JOIN stok_kartlari sk ON fd.stok_karti_id = sk.stok_karti_id
                 WHERE fd.fatura_id = @FaturaId
@@ -225,7 +225,8 @@ namespace OvrikaStokTakip.DAL
                         StokKartiId = reader.GetInt32(2),
                         StokKodu = reader.GetString(5),
                         StokAdi = reader.GetString(6),
-                        Barkod = reader.IsDBNull(7) ? null : reader.GetString(7)
+                        Barkod = reader.IsDBNull(7) ? null : reader.GetString(7),
+                        UstUrunStokKodu = reader.IsDBNull(8) ? null : reader.GetString(8)
                     }
                 };
                 detaylar.Add(detay);
