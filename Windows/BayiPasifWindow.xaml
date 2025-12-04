@@ -1,0 +1,113 @@
+<Window x:Class="OvrikaStokTakip.Windows.BayiPasifWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Bayi Durum Değiştir" 
+        Height="406" Width="480"
+        WindowStartupLocation="CenterOwner"
+        Background="#F5F5F5"
+        ResizeMode="NoResize"
+        Icon="/Images/OvrikaLogo.png">
+    <Window.Resources>
+        <SolidColorBrush x:Key="AccentBrush" Color="#673AB7" />
+        <SolidColorBrush x:Key="DangerBrush" Color="#E53935" />
+        <SolidColorBrush x:Key="SuccessBrush" Color="#388E3C" />
+        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#424242" />
+        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#757575" />
+        <SolidColorBrush x:Key="CardBackground" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="BorderBrush" Color="#E0E0E0" />
+    </Window.Resources>
+    
+    <Grid Margin="20">
+        <Border Background="{StaticResource CardBackground}" 
+               CornerRadius="8" 
+               Padding="25"
+               BorderBrush="{StaticResource BorderBrush}"
+               BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,20">
+                    <Border Name="iconBorder"
+                           Background="#FFEBEE" 
+                           CornerRadius="25" 
+                           Width="50" Height="50"
+                           Margin="0,0,15,0">
+                        <TextBlock Name="txtIcon"
+                                  Text="⚠️" 
+                                  FontSize="24" 
+                                  HorizontalAlignment="Center" 
+                                  VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Name="txtBaslik"
+                                  Text="Bayi Pasif Yap" 
+                                  FontSize="18" 
+                                  FontWeight="Bold"
+                                  Foreground="{StaticResource DangerBrush}"/>
+                        <TextBlock Text="Bu işlem geri alınabilir" 
+                                  FontSize="12" 
+                                  Foreground="{StaticResource SecondaryTextBrush}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Content -->
+                <StackPanel Grid.Row="1">
+                    <TextBlock Name="txtMesaj"
+                              TextWrapping="Wrap" 
+                              FontSize="14" 
+                              Foreground="{StaticResource PrimaryTextBrush}"
+                              LineHeight="24"/>
+                    
+                    <Border Name="infoBorder"
+                           Background="#EDE7F6" 
+                           CornerRadius="6" 
+                           Padding="15" 
+                           Margin="0,20,0,0">
+                        <TextBlock Name="txtBilgi"
+                                  Text="ℹ️  Pasif bayiler listede görünmeye devam eder." 
+                                  FontSize="13" 
+                                  Foreground="{StaticResource AccentBrush}"
+                                  TextWrapping="Wrap"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- Buttons -->
+                <StackPanel Grid.Row="2" Orientation="Horizontal" 
+                           HorizontalAlignment="Right" 
+                           Margin="0,25,0,0">
+                    <Button Name="btnIptal" 
+                           Content="İptal" 
+                           Click="BtnIptal_Click"
+                           Background="#E0E0E0" 
+                           Foreground="{StaticResource PrimaryTextBrush}"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Height="40"
+                           Width="100"
+                           Cursor="Hand"
+                           Margin="0,0,12,0"
+                           BorderThickness="0"/>
+                    <Button Name="btnDurumDegistir" 
+                           Content="Pasif Yap" 
+                           Click="BtnDurumDegistir_Click"
+                           Background="{StaticResource DangerBrush}" 
+                           Foreground="White"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Height="40"
+                           Width="110"
+                           Cursor="Hand"
+                           BorderThickness="0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

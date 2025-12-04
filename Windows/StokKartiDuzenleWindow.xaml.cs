@@ -53,8 +53,8 @@ namespace OvrikaStokTakip.Windows
             txtUrunKodu.Text = _stokKarti.UrunKodu ?? "";
             txtBarkod.Text = _stokKarti.Barkod ?? "";
             txtStokAdi.Text = _stokKarti.StokAdi;
+            txtUrunAile.Text = _stokKarti.UrunAile ?? "";
             txtAciklama.Text = _stokKarti.Aciklama ?? "";
-            txtStokMiktari.Text = _stokKarti.StokMiktari.ToString();
             txtGerekliAdet.Text = _stokKarti.GerekliAdet.ToString();
 
             // Üst ürün seçili ise
@@ -152,8 +152,8 @@ namespace OvrikaStokTakip.Windows
                 _stokKarti.UrunKodu = string.IsNullOrWhiteSpace(txtUrunKodu.Text) ? null : txtUrunKodu.Text.Trim();
                 _stokKarti.Barkod = string.IsNullOrWhiteSpace(txtBarkod.Text) ? null : txtBarkod.Text.Trim();
                 _stokKarti.StokAdi = txtStokAdi.Text.Trim();
+                _stokKarti.UrunAile = string.IsNullOrWhiteSpace(txtUrunAile.Text) ? null : txtUrunAile.Text.Trim();
                 _stokKarti.Aciklama = string.IsNullOrWhiteSpace(txtAciklama.Text) ? null : txtAciklama.Text.Trim();
-                _stokKarti.StokMiktari = int.TryParse(txtStokMiktari.Text, out var miktar) ? miktar : 0;
                 _stokKarti.UstUrunStokKodu = ustUrunStokKodu;
                 _stokKarti.GerekliAdet = gerekliAdet;
 

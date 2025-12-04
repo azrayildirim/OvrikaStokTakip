@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using OvrikaStokTakip.DAL;
 using OvrikaStokTakip.Models;
 
@@ -11,15 +12,18 @@ namespace OvrikaStokTakip.Windows
     public partial class StokKartiWindow : Window
     {
         private readonly IStokKartiRepository _stokKartiRepository;
+        private readonly IBayiRepository _bayiRepository;
         private ObservableCollection<StokKarti> _anaUrunler;
 
         public StokKartiWindow()
         {
             InitializeComponent();
             _stokKartiRepository = new StokKartiRepository();
+            _bayiRepository = new BayiRepository();
             _anaUrunler = new ObservableCollection<StokKarti>();
             
             cmbUstUrun.ItemsSource = _anaUrunler;
+            LoadBayiListesi();
             LoadAnaUrunler();
         }
 
@@ -28,12 +32,75 @@ namespace OvrikaStokTakip.Windows
             txtBarkod.Text = barcodeToPrefill;
         }
 
-        private async void LoadAnaUrunler()
+        private async Task LoadBayiListesi()
         {
             try
             {
-                var urunler = await _stokKartiRepository.AnaUrunleriGetirAsync();
+                var bayiler = await _bayiRepository.TumBayileriGetirAsync();
+                var bayiListesi = new List<Bayi>();
+                
+                // Ana Depo seçeneği
+                bayiListesi.Add(new Bayi { BayiId = 0, BayiAdi = "📦 Ana Depo" });
+                
+                // Sadece aktif bayileri ekle
+                foreach (var bayi in bayiler.Where(b => b.Aktif))
+                {
+                    bayiListesi.Add(new Bayi 
+                    { 
+                        BayiId = bayi.BayiId, 
+                        BayiAdi = $"🏢 {bayi.BayiAdi}" 
+                    });
+                }
+                
+                cmbBayi.ItemsSource = bayiListesi;
+                cmbBayi.SelectedIndex = 0; // Varsayılan olarak Ana Depo seçili
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Bayi listesi yüklenirken hata: {ex.Message}", "Hata",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private async 
+        Task
+LoadAnaUrunler()
+        {
+            try
+            {
+                // Seçili bayi ID'sini al
+                int? seciliBayiId = null;
+                if (cmbBayi.SelectedValue != null && cmbBayi.SelectedValue is int selectedBayiId)
+                {
+                    if (selectedBayiId > 0)
+                    {
+                        seciliBayiId = selectedBayiId;
+                    }
+                    // Eğer selectedBayiId == 0 ise Ana Depo seçili, seciliBayiId null kalır
+                }
+
+                // Tüm ana ürünleri getir
+                var tumUrunler = await _stokKartiRepository.TumStokKartlariniGetirAsync();
+                
+                // Sadece seçili depodaki ana ürünleri filtrele
+                var urunler = tumUrunler.Where(s => 
+                    string.IsNullOrWhiteSpace(s.UstUrunStokKodu) // Ana ürün olmalı
+                ).ToList();
+
+                // Seçili depoya göre filtrele
+                if (seciliBayiId.HasValue)
+                {
+                    // Belirli bir bayi seçiliyse, sadece o bayinin ürünlerini göster
+                    urunler = urunler.Where(s => s.BayiId == seciliBayiId.Value).ToList();
+                }
+                else
+                {
+                    // Ana Depo seçiliyse, sadece Ana Depo'daki ürünleri göster (BayiId null veya 0)
+                    urunler = urunler.Where(s => s.BayiId == null || s.BayiId == 0).ToList();
+                }
+
                 _anaUrunler.Clear();
+                
                 foreach (var urun in urunler)
                 {
                     _anaUrunler.Add(urun);
@@ -46,10 +113,28 @@ namespace OvrikaStokTakip.Windows
             }
         }
 
+        private  async void CmbBayi_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            // Bayi değiştiğinde üst ürün listesini güncelle
+            if (cmbBayi.SelectedValue != null)
+            {
+                await LoadAnaUrunler();
+                // Üst ürün seçimini temizle
+                cmbUstUrun.SelectedItem = null;
+                cmbUstUrun.Text = "";
+            }
+        }
+
+        private void CmbUstUrun_DropDownOpened(object sender, EventArgs e)
+        {
+            // Dropdown açıldığında tüm ürünleri göster
+            // WPF'in kendi IsTextSearchEnabled özelliği arama yapacak
+        }
+
         private void CmbUstUrun_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             // Üst ürün seçildiğinde gerekli adet alanını göster
-            if (cmbUstUrun.SelectedItem != null)
+            if (cmbUstUrun.SelectedItem != null || cmbUstUrun.SelectedValue != null)
             {
                 panelGerekliAdet.Visibility = Visibility.Visible;
             }
@@ -91,6 +176,14 @@ namespace OvrikaStokTakip.Windows
             {
                 MessageBox.Show("Stok adı boş olamaz!", "Uyarı", MessageBoxButton.OK, MessageBoxImage.Warning);
                 txtStokAdi.Focus();
+                return;
+            }
+
+            // Bayi seçimi zorunlu kontrolü
+            if (cmbBayi.SelectedValue == null || !(cmbBayi.SelectedValue is int))
+            {
+                MessageBox.Show("Bayi/Depo seçimi zorunludur!", "Uyarı", MessageBoxButton.OK, MessageBoxImage.Warning);
+                cmbBayi.Focus();
                 return;
             }
 
@@ -143,6 +236,9 @@ namespace OvrikaStokTakip.Windows
 
             try
             {
+                var seciliBayiId = (int)cmbBayi.SelectedValue;
+                var bayiId = seciliBayiId == 0 ? (int?)null : seciliBayiId; // 0 = Ana Depo = null
+
                 var stokKarti = new StokKarti
                 {
                     StokKodu = txtStokKodu.Text.Trim(),
@@ -150,9 +246,10 @@ namespace OvrikaStokTakip.Windows
                     Barkod = string.IsNullOrWhiteSpace(txtBarkod.Text) ? null : txtBarkod.Text.Trim(),
                     StokAdi = txtStokAdi.Text.Trim(),
                     Aciklama = string.IsNullOrWhiteSpace(txtAciklama.Text) ? null : txtAciklama.Text.Trim(),
-                    StokMiktari = int.TryParse(txtStokMiktari.Text, out var miktar) ? miktar : 0,
+                    UrunAile = string.IsNullOrWhiteSpace(txtUrunAile.Text) ? null : txtUrunAile.Text.Trim(),
                     UstUrunStokKodu = ustUrunStokKodu,
                     GerekliAdet = gerekliAdet,
+                    BayiId = bayiId,
                     OlusturmaTarihi = DateTime.Now
                 };
 

@@ -17,6 +17,10 @@ namespace OvrikaStokTakip.Windows
         {
             InitializeComponent();
             _kullaniciRepository = new KullaniciRepository();
+            
+            // Arama için TextChanged event
+            txtArama.TextChanged += TxtArama_TextChanged;
+            
             LoadKullanicilar();
         }
 
@@ -48,6 +52,35 @@ namespace OvrikaStokTakip.Windows
             var bayiSayisi = _tumKullanicilar.Count(k => k.RolId == 3);
             txtBayiKullanici.Text = bayiSayisi.ToString();
         }
+        
+        private void TxtArama_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            var aramaMetni = txtArama.Text.ToLower();
+            
+            if (string.IsNullOrWhiteSpace(aramaMetni))
+            {
+                dgKullanicilar.ItemsSource = _tumKullanicilar;
+            }
+            else
+            {
+                var filtrelenmis = _tumKullanicilar.Where(k =>
+                    (k.AdSoyad?.ToLower().Contains(aramaMetni) ?? false) ||
+                    (k.KullaniciAdi?.ToLower().Contains(aramaMetni) ?? false) ||
+                    (k.BayiAdi?.ToLower().Contains(aramaMetni) ?? false) ||
+                    (k.Telefon?.ToLower().Contains(aramaMetni) ?? false) ||
+                    (k.Eposta?.ToLower().Contains(aramaMetni) ?? false) ||
+                    k.KullaniciId.ToString().Contains(aramaMetni)
+                ).ToList();
+                
+                dgKullanicilar.ItemsSource = filtrelenmis;
+            }
+        }
+        
+        private void BtnYenile_Click(object sender, RoutedEventArgs e)
+        {
+            txtArama.Text = "";
+            LoadKullanicilar();
+        }
 
         private void BtnYeniKullanici_Click(object sender, RoutedEventArgs e)
         {
@@ -56,6 +89,21 @@ namespace OvrikaStokTakip.Windows
             if (kullaniciFormWindow.ShowDialog() == true)
             {
                 LoadKullanicilar();
+            }
+        }
+
+        private void BtnGoruntule_Click(object sender, RoutedEventArgs e)
+        {
+            var button = sender as Button;
+            if (button?.Tag is int kullaniciId)
+            {
+                var kullanici = _tumKullanicilar.FirstOrDefault(k => k.KullaniciId == kullaniciId);
+                if (kullanici != null)
+                {
+                    var detayWindow = new KullaniciDetayWindow(kullanici);
+                    detayWindow.Owner = this;
+                    detayWindow.ShowDialog();
+                }
             }
         }
 

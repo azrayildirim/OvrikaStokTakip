@@ -53,12 +53,6 @@ namespace OvrikaStokTakip.Validation
                 }
             }
 
-            // StokMiktari validasyonu
-            if (stokKarti.StokMiktari < 0)
-            {
-                errors.Add("Stok miktarı negatif olamaz.");
-            }
-
             // GerekliAdet validasyonu
             if (stokKarti.GerekliAdet < 0)
             {

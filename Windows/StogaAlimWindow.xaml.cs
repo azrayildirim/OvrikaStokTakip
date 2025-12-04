@@ -44,17 +44,14 @@ namespace OvrikaStokTakip.Windows
                 var bayiler = await _bayiRepository.TumBayileriGetirAsync();
                 _bayiler.Clear();
                 
-                // Ana Depo seçeneğini manuel ekleyelim
-                var anaDepo = new Bayi { BayiId = 0, BayiAdi = "Ana Depo" };
-                _bayiler.Add(anaDepo);
-
-                foreach (var bayi in bayiler)
+                // Sadece aktif bayileri ekle
+                foreach (var bayi in bayiler.Where(b => b.Aktif == true))
                 {
                     _bayiler.Add(bayi);
                 }
 
                 cmbBayi.ItemsSource = _bayiler;
-                cmbBayi.SelectedIndex = 0; // Varsayılan Ana Depo
+                cmbBayi.SelectedIndex = -1; // Varsayılan seçim yok, kullanıcı seçmeli
             }
             catch (Exception ex)
             {
@@ -268,11 +265,14 @@ namespace OvrikaStokTakip.Windows
                 return;
             }
 
-            int? secilenBayiId = null;
-            if (cmbBayi.SelectedItem is Bayi secilenBayi && secilenBayi.BayiId != 0)
+            // Depo seçimi zorunlu
+            if (cmbBayi.SelectedItem is not Bayi secilenBayi || secilenBayi.BayiId == 0)
             {
-                secilenBayiId = secilenBayi.BayiId;
+                MessageBox.Show("Lütfen bir depo seçiniz.", "Uyarı", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
             }
+
+            int secilenBayiId = secilenBayi.BayiId;
 
             // Barkod listesinin kopyasını gönder - işlenenleri sonra kaldıracağız
             var barcodeListCopy = _barcodeList.ToList();
@@ -302,6 +302,22 @@ namespace OvrikaStokTakip.Windows
                         "Bilgi", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
+        }
+
+        private void BtnManuelEkle_Click(object sender, RoutedEventArgs e)
+        {
+            // Depo seçimi zorunlu
+            if (cmbBayi.SelectedItem is not Bayi secilenBayi || secilenBayi.BayiId == 0)
+            {
+                MessageBox.Show("Lütfen bir depo seçiniz.", "Uyarı", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            int secilenBayiId = secilenBayi.BayiId;
+
+            var manuelStokGirisWindow = new ManuelStokGirisWindow(_currentUser, secilenBayiId);
+            manuelStokGirisWindow.Owner = this;
+            manuelStokGirisWindow.ShowDialog();
         }
 
         private void CloseButton_Click(object sender, RoutedEventArgs e)

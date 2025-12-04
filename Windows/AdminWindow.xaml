@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="Admin Paneli" 
-        Height="700" Width="1200"
+        Height="711" Width="1200"
         WindowStartupLocation="CenterScreen"
         Background="#F5F5F5"
         Icon="/Images/OvrikaLogo.png">
@@ -63,18 +63,18 @@
                 </Grid.RowDefinitions>
 
                 <!-- Logo/Title -->
-                <Border Grid.Row="0" Background="{StaticResource AccentBrush}" Padding="20,25">
+                <Border Grid.Row="0" Background="{StaticResource AccentBrush}" Padding="20,15">
                     <StackPanel>
                         <TextBlock Text="📦" FontSize="32" HorizontalAlignment="Center" Margin="0,0,0,5"/>
                         <TextBlock Text="ADMİN PANELİ" 
                                   FontSize="18" FontWeight="Bold" 
                                   Foreground="White" 
-                                  HorizontalAlignment="Center"/>
+                                  HorizontalAlignment="Center" Height="27"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Menu Items -->
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,0,50" Grid.RowSpan="2">
                     <StackPanel Margin="10,20">
                         <Button Name="btnStokKarti" Style="{StaticResource MenuButtonStyle}" Click="BtnStokKarti_Click">
                             <StackPanel Orientation="Horizontal">
@@ -97,31 +97,39 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Name="btnGelenIrsaliye" Style="{StaticResource MenuButtonStyle}" Click="BtnGelenIrsaliye_Click">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="📥" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Gelen İrsaliye" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-
-                        <Button Name="btnSevkIrsaliyesi" Style="{StaticResource MenuButtonStyle}" Click="BtnSevkIrsaliyesi_Click">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="📤" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Sevk İrsaliyesi" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-
-                        <Button Name="btnIrsaliyeListesi" Style="{StaticResource MenuButtonStyle}" Click="BtnIrsaliyeListesi_Click">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="📋" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="İrsaliye Listesi" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-
+                       
                         <Button Name="btnStogaAlim" Style="{StaticResource MenuButtonStyle}" Click="BtnStogaAlim_Click">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="📥" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Stoğa Alım" VerticalAlignment="Center"/>
+                                <TextBlock Text="Stoğa Giriş" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Name="btnStoktanCikis" Style="{StaticResource MenuButtonStyle}" Click="BtnStoktanCikis_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="📤" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Stoktan Çıkış" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Name="btnStokListesi" Style="{StaticResource MenuButtonStyle}" Click="BtnStokListesi_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="📊" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Stok Listesi" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Name="btnFaturaListesi" Style="{StaticResource MenuButtonStyle}" Click="BtnFaturaListesi_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="🧾" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Giriş İrsaliyeleri" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Name="btnCikisFaturaListesi" Style="{StaticResource MenuButtonStyle}" Click="BtnCikisFaturaListesi_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="📤" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Çıkış İrsaliyeleri" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                     </StackPanel>

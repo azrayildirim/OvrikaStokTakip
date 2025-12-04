@@ -12,22 +12,45 @@ namespace OvrikaStokTakip.Database
                 using var connection = DatabaseConnection.CreateConnection();
                 await connection.OpenAsync();
 
-                // 1. Stok Hareketleri Tablosu
+                // 1. Stok Hareketleri Tablosu (Yeni Şema)
+                // Önce tablo var mı ve bayi_id kolonu var mı kontrol et
+                string checkTableSql = @"
+                    SELECT COUNT(*) 
+                    FROM information_schema.columns 
+                    WHERE table_name = 'stok_hareketleri' AND column_name = 'bayi_id'";
+                
+                using (var checkCmd = new NpgsqlCommand(checkTableSql, connection))
+                {
+                    var bayiIdColumnExists = Convert.ToInt32(await checkCmd.ExecuteScalarAsync()) > 0;
+                    
+                    if (!bayiIdColumnExists)
+                    {
+                        // Eski şemada tablo var, yeniden oluştur
+                        string dropTableSql = "DROP TABLE IF EXISTS stok_hareketleri CASCADE;";
+                        using (var dropCmd = new NpgsqlCommand(dropTableSql, connection))
+                        {
+                            await dropCmd.ExecuteNonQueryAsync();
+                        }
+                    }
+                }
+
                 string createTableSql = @"
                     CREATE TABLE IF NOT EXISTS stok_hareketleri (
                         hareket_id SERIAL PRIMARY KEY,
+                        bayi_id INT NOT NULL,
                         stok_karti_id INT NOT NULL,
-                        kullanici_id INT,
-                        islem_tipi VARCHAR(20) NOT NULL,
-                        miktar INT NOT NULL,
-                        tarih TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                        aciklama TEXT,
-                        CONSTRAINT fk_hareket_stok FOREIGN KEY (stok_karti_id) REFERENCES stok_kartlari(stok_karti_id) ON DELETE CASCADE,
-                        CONSTRAINT fk_hareket_kullanici FOREIGN KEY (kullanici_id) REFERENCES kullanicilar(kullanici_id) ON DELETE SET NULL
+                        hareket_tarihi TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        hareket_tipi INT NOT NULL CHECK (hareket_tipi IN (1, 2)),
+                        miktar INT NOT NULL CHECK (miktar > 0),
+                        referans_belge_id INT,
+                        referans_belge_tipi VARCHAR(20),
+                        CONSTRAINT fk_hareket_bayi FOREIGN KEY (bayi_id) REFERENCES bayiler(bayi_id) ON DELETE RESTRICT,
+                        CONSTRAINT fk_hareket_stok FOREIGN KEY (stok_karti_id) REFERENCES stok_kartlari(stok_karti_id) ON DELETE RESTRICT
                     );
+                    CREATE INDEX IF NOT EXISTS idx_hareket_bayi ON stok_hareketleri(bayi_id);
                     CREATE INDEX IF NOT EXISTS idx_hareket_stok ON stok_hareketleri(stok_karti_id);
-                    CREATE INDEX IF NOT EXISTS idx_hareket_kullanici ON stok_hareketleri(kullanici_id);
-                    CREATE INDEX IF NOT EXISTS idx_hareket_tarih ON stok_hareketleri(tarih);
+                    CREATE INDEX IF NOT EXISTS idx_hareket_tarih ON stok_hareketleri(hareket_tarihi);
+                    CREATE INDEX IF NOT EXISTS idx_hareket_tipi ON stok_hareketleri(hareket_tipi);
                 ";
 
                 using (var cmd = new NpgsqlCommand(createTableSql, connection))
@@ -106,6 +129,47 @@ namespace OvrikaStokTakip.Database
                 ";
 
                 using (var cmd = new NpgsqlCommand(createIrsaliyeDetaylariTableSql, connection))
+                {
+                    await cmd.ExecuteNonQueryAsync();
+                }
+
+                // 5. Giriş Faturaları Tablosu
+                string createGirisFaturalariTableSql = @"
+                    CREATE TABLE IF NOT EXISTS giris_faturalari (
+                        fatura_id SERIAL PRIMARY KEY,
+                        bayi_id INT NOT NULL,
+                        fatura_no VARCHAR(50) NOT NULL UNIQUE,
+                        irsaliye_no VARCHAR(50),
+                        fatura_tarihi DATE NOT NULL DEFAULT CURRENT_DATE,
+                        CONSTRAINT fk_giris_fatura_bayi FOREIGN KEY (bayi_id) REFERENCES bayiler(bayi_id) ON DELETE RESTRICT
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_giris_fatura_bayi ON giris_faturalari(bayi_id);
+                    CREATE INDEX IF NOT EXISTS idx_giris_fatura_no ON giris_faturalari(fatura_no);
+                    CREATE INDEX IF NOT EXISTS idx_giris_fatura_tarih ON giris_faturalari(fatura_tarihi);
+                ";
+
+                using (var cmd = new NpgsqlCommand(createGirisFaturalariTableSql, connection))
+                {
+                    await cmd.ExecuteNonQueryAsync();
+                }
+
+                // 6. Fatura Detayları Tablosu
+                string createFaturaDetaylariTableSql = @"
+                    CREATE TABLE IF NOT EXISTS fatura_detaylari (
+                        fatura_detay_id SERIAL PRIMARY KEY,
+                        fatura_id INT NOT NULL,
+                        stok_karti_id INT NOT NULL,
+                        miktar INT NOT NULL CHECK (miktar > 0),
+                        birim_fiyat NUMERIC(10, 2) NOT NULL,
+                        CONSTRAINT fk_detay_fatura FOREIGN KEY (fatura_id) REFERENCES giris_faturalari(fatura_id) ON DELETE CASCADE,
+                        CONSTRAINT fk_detay_stok_karti FOREIGN KEY (stok_karti_id) REFERENCES stok_kartlari(stok_karti_id) ON DELETE RESTRICT,
+                        UNIQUE (fatura_id, stok_karti_id)
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_fatura_detay_fatura ON fatura_detaylari(fatura_id);
+                    CREATE INDEX IF NOT EXISTS idx_fatura_detay_stok ON fatura_detaylari(stok_karti_id);
+                ";
+
+                using (var cmd = new NpgsqlCommand(createFaturaDetaylariTableSql, connection))
                 {
                     await cmd.ExecuteNonQueryAsync();
                 }

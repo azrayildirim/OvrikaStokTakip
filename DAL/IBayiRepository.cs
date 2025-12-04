@@ -9,6 +9,7 @@ namespace OvrikaStokTakip.DAL
         Task<int> BayiEkleAsync(Bayi bayi);
         Task<bool> BayiGuncelleAsync(Bayi bayi);
         Task<bool> BayiSilAsync(int bayiId);
+        Task<bool> BayiAktifEtAsync(int bayiId);
     }
 }
 

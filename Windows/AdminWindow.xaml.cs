@@ -36,26 +36,8 @@ namespace OvrikaStokTakip.Windows
             kullaniciYonetimWindow.ShowDialog();
         }
 
-        private void BtnGelenIrsaliye_Click(object sender, RoutedEventArgs e)
-        {
-            var gelenIrsaliyeWindow = new GelenIrsaliyeWindow();
-            gelenIrsaliyeWindow.Owner = this;
-            gelenIrsaliyeWindow.ShowDialog();
-        }
-
-        private void BtnSevkIrsaliyesi_Click(object sender, RoutedEventArgs e)
-        {
-            var sevkIrsaliyesiWindow = new SevkIrsaliyesiWindow();
-            sevkIrsaliyesiWindow.Owner = this;
-            sevkIrsaliyesiWindow.ShowDialog();
-        }
-
-        private void BtnIrsaliyeListesi_Click(object sender, RoutedEventArgs e)
-        {
-            var irsaliyeListesiWindow = new IrsaliyeListesiWindow(_kullanici);
-            irsaliyeListesiWindow.Owner = this;
-            irsaliyeListesiWindow.ShowDialog();
-        }
+      
+        
 
         private void BtnCikis_Click(object sender, RoutedEventArgs e)
         {
@@ -75,6 +57,34 @@ namespace OvrikaStokTakip.Windows
             var stogaAlimWindow = new StogaAlimWindow(_kullanici);
             stogaAlimWindow.Owner = this;
             stogaAlimWindow.Show();
+        }
+
+        private void BtnStoktanCikis_Click(object sender, RoutedEventArgs e)
+        {
+            var stoktanCikisAlimWindow = new StoktanCikisAlimWindow(_kullanici);
+            stoktanCikisAlimWindow.Owner = this;
+            stoktanCikisAlimWindow.Show();
+        }
+
+        private void BtnStokListesi_Click(object sender, RoutedEventArgs e)
+        {
+            var stokListesiWindow = new StokListesiWindow();
+            stokListesiWindow.Owner = this;
+            stokListesiWindow.ShowDialog();
+        }
+
+        private void BtnFaturaListesi_Click(object sender, RoutedEventArgs e)
+        {
+            var faturaListesiWindow = new FaturaListesiWindow();
+            faturaListesiWindow.Owner = this;
+            faturaListesiWindow.ShowDialog();
+        }
+
+        private void BtnCikisFaturaListesi_Click(object sender, RoutedEventArgs e)
+        {
+            var cikisFaturaListesiWindow = new CikisFaturaListesiWindow();
+            cikisFaturaListesiWindow.Owner = this;
+            cikisFaturaListesiWindow.ShowDialog();
         }
     }
 }

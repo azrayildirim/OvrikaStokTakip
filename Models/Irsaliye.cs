@@ -45,6 +45,9 @@ namespace OvrikaStokTakip.Models
         // Navigation properties
         public Bayi? Bayi { get; set; }
         public StokKarti? StokKarti { get; set; }
+        
+        // Display property
+        public string? BayiAdi { get; set; }
     }
 }
 

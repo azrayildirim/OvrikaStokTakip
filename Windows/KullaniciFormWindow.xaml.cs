@@ -28,6 +28,9 @@ namespace OvrikaStokTakip.Windows
             txtBaslik.Text = "✏️ Kullanıcı Düzenle";
             txtKullaniciAdi.Text = kullanici.KullaniciAdi;
             txtKullaniciAdi.IsEnabled = false; // Kullanıcı adı değiştirilemez
+            txtAdSoyad.Text = kullanici.AdSoyad ?? string.Empty;
+            txtTelefon.Text = kullanici.Telefon ?? string.Empty;
+            txtEposta.Text = kullanici.Eposta ?? string.Empty;
             cmbBayi.SelectedValue = kullanici.BayiId;
             
             // Rol seçimi
@@ -46,8 +49,10 @@ namespace OvrikaStokTakip.Windows
             try
             {
                 var bayiler = await _bayiRepository.TumBayileriGetirAsync();
-                cmbBayi.ItemsSource = bayiler;
-                cmbBayi.Items.Insert(0, new Bayi { BayiId = 0, BayiAdi = "Bayi Seçiniz" });
+                // Sadece aktif bayileri göster
+                var aktifBayiler = bayiler.Where(b => b.Aktif).ToList();
+                aktifBayiler.Insert(0, new Bayi { BayiId = 0, BayiAdi = "Bayi Seçiniz" });
+                cmbBayi.ItemsSource = aktifBayiler;
             }
             catch (Exception ex)
             {
@@ -74,6 +79,13 @@ namespace OvrikaStokTakip.Windows
 
         private async void BtnKaydet_Click(object sender, RoutedEventArgs e)
         {
+            if (string.IsNullOrWhiteSpace(txtAdSoyad.Text))
+            {
+                MessageBox.Show("Ad Soyad boş olamaz!", "Uyarı", MessageBoxButton.OK, MessageBoxImage.Warning);
+                txtAdSoyad.Focus();
+                return;
+            }
+
             if (string.IsNullOrWhiteSpace(txtKullaniciAdi.Text))
             {
                 MessageBox.Show("Kullanıcı adı boş olamaz!", "Uyarı", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -138,7 +150,10 @@ namespace OvrikaStokTakip.Windows
                         KullaniciAdi = txtKullaniciAdi.Text.Trim(),
                         SifreHash = sifreHash,
                         BayiId = bayiId,
-                        RolId = rolId
+                        RolId = rolId,
+                        AdSoyad = txtAdSoyad.Text.Trim(),
+                        Telefon = string.IsNullOrWhiteSpace(txtTelefon.Text) ? null : txtTelefon.Text.Trim(),
+                        Eposta = string.IsNullOrWhiteSpace(txtEposta.Text) ? null : txtEposta.Text.Trim()
                     };
 
                     btnKaydet.IsEnabled = false;
@@ -154,6 +169,9 @@ namespace OvrikaStokTakip.Windows
                     _kullanici.SifreHash = sifreHash;
                     _kullanici.BayiId = bayiId;
                     _kullanici.RolId = rolId;
+                    _kullanici.AdSoyad = txtAdSoyad.Text.Trim();
+                    _kullanici.Telefon = string.IsNullOrWhiteSpace(txtTelefon.Text) ? null : txtTelefon.Text.Trim();
+                    _kullanici.Eposta = string.IsNullOrWhiteSpace(txtEposta.Text) ? null : txtEposta.Text.Trim();
 
                     btnKaydet.IsEnabled = false;
                     var basarili = await _kullaniciRepository.KullaniciGuncelleAsync(_kullanici);
@@ -188,4 +206,3 @@ namespace OvrikaStokTakip.Windows
         }
     }
 }
-

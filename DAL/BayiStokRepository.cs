@@ -5,6 +5,9 @@ namespace OvrikaStokTakip.DAL
 {
     public class BayiStokRepository : IBayiStokRepository
     {
+        /// <summary>
+        /// Belirli bir bayinin stoklarını, stok_hareketleri tablosundaki giriş/çıkışların net toplamına göre hesaplar.
+        /// </summary>
         public async Task<List<BayiStok>> BayiStoklariniGetirAsync(int bayiId)
         {
             var bayiStoklar = new List<BayiStok>();
@@ -13,12 +16,20 @@ namespace OvrikaStokTakip.DAL
             await connection.OpenAsync();
 
             const string query = @"
-                SELECT bs.bayi_stok_id, bs.bayi_id, bs.stok_karti_id, bs.miktar, bs.son_guncelleme_tarihi,
-                       sk.stok_kodu, sk.stok_adi, sk.barkod
-                FROM bayi_stok bs
-                INNER JOIN stok_kartlari sk ON bs.stok_karti_id = sk.stok_karti_id
-                WHERE bs.bayi_id = @BayiId
-                ORDER BY sk.stok_adi";
+                SELECT 
+                    h.bayi_id,
+                    h.stok_karti_id,
+                    SUM(CASE WHEN h.hareket_tipi = 1 THEN h.miktar ELSE -h.miktar END) AS miktar,
+                    MAX(h.hareket_tarihi) AS son_hareket_tarihi,
+                    sk.stok_kodu,
+                    sk.stok_adi,
+                    sk.barkod
+                FROM stok_hareketleri h
+                INNER JOIN stok_kartlari sk ON h.stok_karti_id = sk.stok_karti_id
+                WHERE h.bayi_id = @BayiId
+                GROUP BY h.bayi_id, h.stok_karti_id, sk.stok_kodu, sk.stok_adi, sk.barkod
+                HAVING SUM(CASE WHEN h.hareket_tipi = 1 THEN h.miktar ELSE -h.miktar END) > 0
+                ORDER BY sk.stok_adi;";
 
             using var command = new NpgsqlCommand(query, connection);
             command.Parameters.AddWithValue("@BayiId", bayiId);
@@ -27,19 +38,23 @@ namespace OvrikaStokTakip.DAL
 
             while (await reader.ReadAsync())
             {
+                var miktar = reader.GetInt32(2);
+                if (miktar <= 0)
+                    continue;
+
                 bayiStoklar.Add(new BayiStok
                 {
-                    BayiStokId = reader.GetInt32(0),
-                    BayiId = reader.GetInt32(1),
-                    StokKartiId = reader.GetInt32(2),
-                    Miktar = reader.GetInt32(3),
-                    SonGuncellemeTarihi = reader.IsDBNull(4) ? null : reader.GetDateTime(4),
+                    BayiStokId = 0, // Artık fiziksel ID yok, hesaplanmış stok
+                    BayiId = reader.GetInt32(0),
+                    StokKartiId = reader.GetInt32(1),
+                    Miktar = miktar,
+                    SonGuncellemeTarihi = reader.IsDBNull(3) ? null : reader.GetDateTime(3),
                     StokKarti = new StokKarti
                     {
-                        StokKartiId = reader.GetInt32(2),
-                        StokKodu = reader.GetString(5),
-                        StokAdi = reader.GetString(6),
-                        Barkod = reader.IsDBNull(7) ? null : reader.GetString(7)
+                        StokKartiId = reader.GetInt32(1),
+                        StokKodu = reader.GetString(4),
+                        StokAdi = reader.GetString(5),
+                        Barkod = reader.IsDBNull(6) ? null : reader.GetString(6)
                     }
                 });
             }
@@ -47,15 +62,80 @@ namespace OvrikaStokTakip.DAL
             return bayiStoklar;
         }
 
+        /// <summary>
+        /// Tüm bayilerin stoklarını, stok_hareketleri üzerinden hesaplar.
+        /// </summary>
+        public async Task<List<BayiStok>> TumBayiStoklariniGetirAsync()
+        {
+            var bayiStoklar = new List<BayiStok>();
+            
+            using var connection = DatabaseConnection.CreateConnection();
+            await connection.OpenAsync();
+
+            const string query = @"
+                SELECT 
+                    h.bayi_id,
+                    h.stok_karti_id,
+                    SUM(CASE WHEN h.hareket_tipi = 1 THEN h.miktar ELSE -h.miktar END) AS miktar,
+                    MAX(h.hareket_tarihi) AS son_hareket_tarihi,
+                    sk.stok_kodu,
+                    sk.stok_adi,
+                    sk.barkod,
+                    b.bayi_adi
+                FROM stok_hareketleri h
+                INNER JOIN stok_kartlari sk ON h.stok_karti_id = sk.stok_karti_id
+                INNER JOIN bayiler b ON h.bayi_id = b.bayi_id
+                GROUP BY h.bayi_id, h.stok_karti_id, sk.stok_kodu, sk.stok_adi, sk.barkod, b.bayi_adi
+                HAVING SUM(CASE WHEN h.hareket_tipi = 1 THEN h.miktar ELSE -h.miktar END) > 0
+                ORDER BY b.bayi_adi, sk.stok_adi;";
+
+            using var command = new NpgsqlCommand(query, connection);
+            using var reader = await command.ExecuteReaderAsync();
+
+            while (await reader.ReadAsync())
+            {
+                var miktar = reader.GetInt32(2);
+                if (miktar <= 0)
+                    continue;
+
+                bayiStoklar.Add(new BayiStok
+                {
+                    BayiStokId = 0,
+                    BayiId = reader.GetInt32(0),
+                    StokKartiId = reader.GetInt32(1),
+                    Miktar = miktar,
+                    SonGuncellemeTarihi = reader.IsDBNull(3) ? null : reader.GetDateTime(3),
+                    StokKarti = new StokKarti
+                    {
+                        StokKartiId = reader.GetInt32(1),
+                        StokKodu = reader.GetString(4),
+                        StokAdi = reader.GetString(5),
+                        Barkod = reader.IsDBNull(6) ? null : reader.GetString(6)
+                    },
+                    BayiAdi = reader.IsDBNull(7) ? null : reader.GetString(7)
+                });
+            }
+
+            return bayiStoklar;
+        }
+
+        /// <summary>
+        /// Tek bir stok kartı için ilgili bayinin güncel stok miktarını döner.
+        /// </summary>
         public async Task<BayiStok?> BayiStokGetirAsync(int bayiId, int stokKartiId)
         {
             using var connection = DatabaseConnection.CreateConnection();
             await connection.OpenAsync();
 
             const string query = @"
-                SELECT bayi_stok_id, bayi_id, stok_karti_id, miktar, son_guncelleme_tarihi
-                FROM bayi_stok
-                WHERE bayi_id = @BayiId AND stok_karti_id = @StokKartiId";
+                SELECT 
+                    bayi_id,
+                    stok_karti_id,
+                    SUM(CASE WHEN hareket_tipi = 1 THEN miktar ELSE -miktar END) AS miktar,
+                    MAX(hareket_tarihi) AS son_hareket_tarihi
+                FROM stok_hareketleri
+                WHERE bayi_id = @BayiId AND stok_karti_id = @StokKartiId
+                GROUP BY bayi_id, stok_karti_id;";
 
             using var command = new NpgsqlCommand(query, connection);
             command.Parameters.AddWithValue("@BayiId", bayiId);
@@ -65,96 +145,84 @@ namespace OvrikaStokTakip.DAL
 
             if (await reader.ReadAsync())
             {
+                var miktar = reader.GetInt32(2);
                 return new BayiStok
                 {
-                    BayiStokId = reader.GetInt32(0),
-                    BayiId = reader.GetInt32(1),
-                    StokKartiId = reader.GetInt32(2),
-                    Miktar = reader.GetInt32(3),
-                    SonGuncellemeTarihi = reader.IsDBNull(4) ? null : reader.GetDateTime(4)
+                    BayiStokId = 0,
+                    BayiId = reader.GetInt32(0),
+                    StokKartiId = reader.GetInt32(1),
+                    Miktar = miktar,
+                    SonGuncellemeTarihi = reader.IsDBNull(3) ? null : reader.GetDateTime(3)
                 };
             }
 
             return null;
         }
 
+        /// <summary>
+        /// Artık bayi_stok tablosu olmadığı için, verilen hedef miktara göre düzeltici hareket ekler.
+        /// Kullanımda değil, geriye dönük uyumluluk için bırakıldı.
+        /// </summary>
         public async Task<bool> BayiStokGuncelleAsync(int bayiId, int stokKartiId, int miktar)
         {
-            using var connection = DatabaseConnection.CreateConnection();
-            await connection.OpenAsync();
+            var mevcut = await BayiStokGetirAsync(bayiId, stokKartiId);
+            var mevcutMiktar = mevcut?.Miktar ?? 0;
 
-            // Önce kayıt var mı kontrol et
-            var mevcutStok = await BayiStokGetirAsync(bayiId, stokKartiId);
-            
-            if (mevcutStok == null)
+            var fark = miktar - mevcutMiktar;
+            if (fark == 0)
+                return true;
+
+            if (fark > 0)
             {
-                // Yeni kayıt oluştur
-                const string insertQuery = @"
-                    INSERT INTO bayi_stok (bayi_id, stok_karti_id, miktar, son_guncelleme_tarihi)
-                    VALUES (@BayiId, @StokKartiId, @Miktar, CURRENT_TIMESTAMP)
-                    ON CONFLICT (bayi_id, stok_karti_id) 
-                    DO UPDATE SET miktar = @Miktar, son_guncelleme_tarihi = CURRENT_TIMESTAMP";
-
-                using var insertCommand = new NpgsqlCommand(insertQuery, connection);
-                insertCommand.Parameters.AddWithValue("@BayiId", bayiId);
-                insertCommand.Parameters.AddWithValue("@StokKartiId", stokKartiId);
-                insertCommand.Parameters.AddWithValue("@Miktar", miktar);
-
-                var affectedRows = await insertCommand.ExecuteNonQueryAsync();
-                return affectedRows > 0;
+                return await BayiStokArtirAsync(bayiId, stokKartiId, fark);
             }
             else
             {
-                // Mevcut kaydı güncelle
-                const string updateQuery = @"
-                    UPDATE bayi_stok 
-                    SET miktar = @Miktar, son_guncelleme_tarihi = CURRENT_TIMESTAMP
-                    WHERE bayi_id = @BayiId AND stok_karti_id = @StokKartiId";
-
-                using var updateCommand = new NpgsqlCommand(updateQuery, connection);
-                updateCommand.Parameters.AddWithValue("@BayiId", bayiId);
-                updateCommand.Parameters.AddWithValue("@StokKartiId", stokKartiId);
-                updateCommand.Parameters.AddWithValue("@Miktar", miktar);
-
-                var affectedRows = await updateCommand.ExecuteNonQueryAsync();
-                return affectedRows > 0;
+                return await BayiStokAzaltAsync(bayiId, stokKartiId, -fark);
             }
         }
 
-        public async Task<bool> BayiStokArtirAsync(int bayiId, int stokKartiId, int miktar)
+        /// <summary>
+        /// Belirtilen miktar kadar GİRİŞ hareketi ekler.
+        /// </summary>
+        public async Task<bool> BayiStokArtirAsync(int bayiId, int stokKartiId, int miktar, int? referansBelgeId = null, string? referansBelgeTipi = null)
         {
             using var connection = DatabaseConnection.CreateConnection();
             await connection.OpenAsync();
 
             const string query = @"
-                INSERT INTO bayi_stok (bayi_id, stok_karti_id, miktar, son_guncelleme_tarihi)
-                VALUES (@BayiId, @StokKartiId, @Miktar, CURRENT_TIMESTAMP)
-                ON CONFLICT (bayi_id, stok_karti_id) 
-                DO UPDATE SET miktar = bayi_stok.miktar + @Miktar, son_guncelleme_tarihi = CURRENT_TIMESTAMP";
+                INSERT INTO stok_hareketleri (bayi_id, stok_karti_id, hareket_tarihi, hareket_tipi, miktar, referans_belge_id, referans_belge_tipi)
+                VALUES (@BayiId, @StokKartiId, CURRENT_TIMESTAMP, 1, @Miktar, @ReferansBelgeId, @ReferansBelgeTipi);";
 
             using var command = new NpgsqlCommand(query, connection);
             command.Parameters.AddWithValue("@BayiId", bayiId);
             command.Parameters.AddWithValue("@StokKartiId", stokKartiId);
             command.Parameters.AddWithValue("@Miktar", miktar);
+            command.Parameters.AddWithValue("@ReferansBelgeId", (object?)referansBelgeId ?? DBNull.Value);
+            command.Parameters.AddWithValue("@ReferansBelgeTipi", (object?)referansBelgeTipi ?? DBNull.Value);
 
             var affectedRows = await command.ExecuteNonQueryAsync();
             return affectedRows > 0;
         }
 
-        public async Task<bool> BayiStokAzaltAsync(int bayiId, int stokKartiId, int miktar)
+        /// <summary>
+        /// Belirtilen miktar kadar ÇIKIŞ hareketi ekler.
+        /// </summary>
+        public async Task<bool> BayiStokAzaltAsync(int bayiId, int stokKartiId, int miktar, int? referansBelgeId = null, string? referansBelgeTipi = null)
         {
             using var connection = DatabaseConnection.CreateConnection();
             await connection.OpenAsync();
 
             const string query = @"
-                UPDATE bayi_stok 
-                SET miktar = GREATEST(0, miktar - @Miktar), son_guncelleme_tarihi = CURRENT_TIMESTAMP
-                WHERE bayi_id = @BayiId AND stok_karti_id = @StokKartiId";
+                INSERT INTO stok_hareketleri (bayi_id, stok_karti_id, hareket_tarihi, hareket_tipi, miktar, referans_belge_id, referans_belge_tipi)
+                VALUES (@BayiId, @StokKartiId, CURRENT_TIMESTAMP, 2, @Miktar, @ReferansBelgeId, @ReferansBelgeTipi);";
 
             using var command = new NpgsqlCommand(query, connection);
             command.Parameters.AddWithValue("@BayiId", bayiId);
             command.Parameters.AddWithValue("@StokKartiId", stokKartiId);
             command.Parameters.AddWithValue("@Miktar", miktar);
+            command.Parameters.AddWithValue("@ReferansBelgeId", (object?)referansBelgeId ?? DBNull.Value);
+            command.Parameters.AddWithValue("@ReferansBelgeTipi", (object?)referansBelgeTipi ?? DBNull.Value);
 
             var affectedRows = await command.ExecuteNonQueryAsync();
             return affectedRows > 0;

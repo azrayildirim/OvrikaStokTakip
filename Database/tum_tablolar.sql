@@ -94,7 +94,7 @@ CREATE TABLE IF NOT EXISTS irsaliye_detaylari (
     CONSTRAINT uq_irsaliye_stok UNIQUE (irsaliye_id, stok_karti_id)
 );
 
--- Bayi Stok Tablosu (Her bayinin stokları)
+-- Bayi Stok Tablosu (Her bayinin stokları) - DEPRECATED: Artık stok_hareketleri üzerinden hesaplanıyor
 CREATE TABLE IF NOT EXISTS bayi_stok (
     bayi_stok_id SERIAL PRIMARY KEY,
     bayi_id INT NOT NULL,
@@ -105,6 +105,43 @@ CREATE TABLE IF NOT EXISTS bayi_stok (
     CONSTRAINT fk_bayi_stok_bayi FOREIGN KEY (bayi_id) REFERENCES bayiler(bayi_id) ON DELETE CASCADE,
     CONSTRAINT fk_bayi_stok_stok FOREIGN KEY (stok_karti_id) REFERENCES stok_kartlari(stok_karti_id) ON DELETE CASCADE,
     CONSTRAINT uq_bayi_stok UNIQUE (bayi_id, stok_karti_id)
+);
+
+-- Giriş Faturaları Tablosu (Giriş Belgesi)
+CREATE TABLE IF NOT EXISTS giris_faturalari (
+    fatura_id SERIAL PRIMARY KEY,
+    bayi_id INT NOT NULL,
+    fatura_no VARCHAR(50) NOT NULL UNIQUE,
+    irsaliye_no VARCHAR(50),
+    fatura_tarihi DATE NOT NULL DEFAULT CURRENT_DATE,
+    CONSTRAINT fk_giris_fatura_bayi FOREIGN KEY (bayi_id) REFERENCES bayiler(bayi_id) ON DELETE RESTRICT
+);
+
+-- Fatura Detayları Tablosu (Giriş Miktar Detayı)
+CREATE TABLE IF NOT EXISTS fatura_detaylari (
+    fatura_detay_id SERIAL PRIMARY KEY,
+    fatura_id INT NOT NULL,
+    stok_karti_id INT NOT NULL,
+    miktar INT NOT NULL CHECK (miktar > 0),
+    birim_fiyat NUMERIC(10, 2) NOT NULL,
+    CONSTRAINT fk_detay_fatura FOREIGN KEY (fatura_id) REFERENCES giris_faturalari(fatura_id) ON DELETE CASCADE,
+    CONSTRAINT fk_detay_stok_karti FOREIGN KEY (stok_karti_id) REFERENCES stok_kartlari(stok_karti_id) ON DELETE RESTRICT,
+    UNIQUE (fatura_id, stok_karti_id)
+);
+
+-- Stok Hareketleri Tablosu (Tüm Giriş ve Çıkış Kayıtlarının Merkezi)
+CREATE TABLE IF NOT EXISTS stok_hareketleri (
+    hareket_id SERIAL PRIMARY KEY,
+    bayi_id INT NOT NULL,
+    stok_karti_id INT NOT NULL,
+    hareket_tarihi TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    -- 1: Giriş, 2: Çıkış
+    hareket_tipi INT NOT NULL CHECK (hareket_tipi IN (1, 2)),
+    miktar INT NOT NULL CHECK (miktar > 0),
+    referans_belge_id INT,
+    referans_belge_tipi VARCHAR(20),
+    CONSTRAINT fk_hareket_bayi FOREIGN KEY (bayi_id) REFERENCES bayiler(bayi_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_hareket_stok FOREIGN KEY (stok_karti_id) REFERENCES stok_kartlari(stok_karti_id) ON DELETE RESTRICT
 );
 
 -- ============================================
@@ -139,6 +176,21 @@ CREATE INDEX IF NOT EXISTS idx_irsaliye_detay_stok ON irsaliye_detaylari(stok_ka
 -- Bayi stok indeksleri
 CREATE INDEX IF NOT EXISTS idx_bayi_stok_bayi ON bayi_stok(bayi_id);
 CREATE INDEX IF NOT EXISTS idx_bayi_stok_stok ON bayi_stok(stok_karti_id);
+
+-- Giriş faturaları indeksleri
+CREATE INDEX IF NOT EXISTS idx_giris_fatura_bayi ON giris_faturalari(bayi_id);
+CREATE INDEX IF NOT EXISTS idx_giris_fatura_no ON giris_faturalari(fatura_no);
+CREATE INDEX IF NOT EXISTS idx_giris_fatura_tarih ON giris_faturalari(fatura_tarihi);
+
+-- Fatura detayları indeksleri
+CREATE INDEX IF NOT EXISTS idx_fatura_detay_fatura ON fatura_detaylari(fatura_id);
+CREATE INDEX IF NOT EXISTS idx_fatura_detay_stok ON fatura_detaylari(stok_karti_id);
+
+-- Stok hareketleri indeksleri
+CREATE INDEX IF NOT EXISTS idx_hareket_bayi ON stok_hareketleri(bayi_id);
+CREATE INDEX IF NOT EXISTS idx_hareket_stok ON stok_hareketleri(stok_karti_id);
+CREATE INDEX IF NOT EXISTS idx_hareket_tarih ON stok_hareketleri(hareket_tarihi);
+CREATE INDEX IF NOT EXISTS idx_hareket_tipi ON stok_hareketleri(hareket_tipi);
 
 -- ============================================
 -- ÖRNEK VERİLER (İsteğe bağlı)

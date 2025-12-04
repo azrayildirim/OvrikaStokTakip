@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="Kullanıcı Formu" 
-        Height="500" Width="500"
+        Height="520" Width="650"
         WindowStartupLocation="CenterOwner"
         Background="#F5F5F5"
         ResizeMode="NoResize"
@@ -18,8 +18,17 @@
         <SolidColorBrush x:Key="BorderBrush" Color="#E0E0E0" />
         
         <Style TargetType="TextBox">
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Height" Value="40"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        
+        <Style TargetType="PasswordBox">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Height" Value="36"/>
             <Setter Property="Padding" Value="10,0"/>
             <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -27,28 +36,19 @@
         </Style>
         
         <Style TargetType="ComboBox">
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Height" Value="40"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Height" Value="36"/>
             <Setter Property="Padding" Value="10,0"/>
             <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
-        
-        <Style TargetType="Button">
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Height" Value="40"/>
-            <Setter Property="Padding" Value="20,0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
     </Window.Resources>
     
-    <Grid Margin="20">
+    <Grid Margin="15">
         <Border Background="{StaticResource CardBackground}" 
                CornerRadius="8" 
-               Padding="30"
+               Padding="25"
                BorderBrush="{StaticResource BorderBrush}"
                BorderThickness="1">
             <Grid>
@@ -59,80 +59,139 @@
                 </Grid.RowDefinitions>
 
                 <!-- Header -->
-                <StackPanel Grid.Row="0" Margin="0,0,0,25">
+                <StackPanel Grid.Row="0" Margin="0,0,0,20">
                     <TextBlock Name="txtBaslik" 
                               Text="👥 Yeni Kullanıcı Ekle" 
-                              FontSize="22" 
+                              FontSize="20" 
                               FontWeight="Bold"
                               Foreground="{StaticResource AccentBrush}"
-                              Margin="0,0,0,5"/>
+                              Margin="0,0,0,3"/>
                     <TextBlock Text="Kullanıcı bilgilerini girin" 
-                              FontSize="14" 
+                              FontSize="13" 
                               Foreground="{StaticResource SecondaryTextBrush}"/>
                 </StackPanel>
 
                 <!-- Form -->
-                <StackPanel Grid.Row="1">
-                    <StackPanel Margin="0,0,0,15">
-                        <TextBlock Text="Kullanıcı Adı *" 
-                                  Foreground="{StaticResource PrimaryTextBrush}" 
-                                  FontWeight="SemiBold"
-                                  Margin="0,0,0,5"/>
-                        <TextBox Name="txtKullaniciAdi"/>
-                    </StackPanel>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="15"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <!-- Row 1: Ad Soyad - Kullanıcı Adı -->
+                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,12">
+                            <TextBlock Text="Ad Soyad *" 
+                                      Foreground="{StaticResource PrimaryTextBrush}" 
+                                      FontWeight="SemiBold"
+                                      FontSize="12"
+                                      Margin="0,0,0,5"/>
+                            <TextBox Name="txtAdSoyad"/>
+                        </StackPanel>
+                        
+                        <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,12">
+                            <TextBlock Text="Kullanıcı Adı *" 
+                                      Foreground="{StaticResource PrimaryTextBrush}" 
+                                      FontWeight="SemiBold"
+                                      FontSize="12"
+                                      Margin="0,0,0,5"/>
+                            <TextBox Name="txtKullaniciAdi"/>
+                        </StackPanel>
 
-                    <StackPanel Margin="0,0,0,15">
-                        <TextBlock Text="Şifre *" 
-                                  Foreground="{StaticResource PrimaryTextBrush}" 
-                                  FontWeight="SemiBold"
-                                  Margin="0,0,0,5"/>
-                        <PasswordBox Name="txtSifre"/>
-                    </StackPanel>
+                        <!-- Row 2: Şifre - Rol -->
+                        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,12">
+                            <TextBlock Text="Şifre *" 
+                                      Foreground="{StaticResource PrimaryTextBrush}" 
+                                      FontWeight="SemiBold"
+                                      FontSize="12"
+                                      Margin="0,0,0,5"/>
+                            <PasswordBox Name="txtSifre"/>
+                        </StackPanel>
+                        
+                        <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,12">
+                            <TextBlock Text="Rol *" 
+                                      Foreground="{StaticResource PrimaryTextBrush}" 
+                                      FontWeight="SemiBold"
+                                      FontSize="12"
+                                      Margin="0,0,0,5"/>
+                            <ComboBox Name="cmbRol">
+                                <ComboBoxItem Content="Admin" Tag="1"/>
+                                <ComboBoxItem Content="Depo" Tag="2"/>
+                                <ComboBoxItem Content="Bayi" Tag="3"/>
+                            </ComboBox>
+                        </StackPanel>
 
-                    <StackPanel Margin="0,0,0,15">
-                        <TextBlock Text="Bayi" 
-                                  Foreground="{StaticResource PrimaryTextBrush}" 
-                                  FontWeight="SemiBold"
-                                  Margin="0,0,0,5"/>
-                        <ComboBox Name="cmbBayi" 
-                                 DisplayMemberPath="BayiAdi"
-                                 SelectedValuePath="BayiId"
-                                 SelectionChanged="CmbBayi_SelectionChanged"/>
-                    </StackPanel>
+                        <!-- Row 3: Telefon - E-posta -->
+                        <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,12">
+                            <TextBlock Text="Telefon" 
+                                      Foreground="{StaticResource PrimaryTextBrush}" 
+                                      FontWeight="SemiBold"
+                                      FontSize="12"
+                                      Margin="0,0,0,5"/>
+                            <TextBox Name="txtTelefon"/>
+                        </StackPanel>
+                        
+                        <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,12">
+                            <TextBlock Text="E-posta" 
+                                      Foreground="{StaticResource PrimaryTextBrush}" 
+                                      FontWeight="SemiBold"
+                                      FontSize="12"
+                                      Margin="0,0,0,5"/>
+                            <TextBox Name="txtEposta"/>
+                        </StackPanel>
 
-                    <StackPanel>
-                        <TextBlock Text="Rol *" 
-                                  Foreground="{StaticResource PrimaryTextBrush}" 
-                                  FontWeight="SemiBold"
-                                  Margin="0,0,0,5"/>
-                        <ComboBox Name="cmbRol">
-                            <ComboBoxItem Content="Admin" Tag="1"/>
-                            <ComboBoxItem Content="Depo" Tag="2"/>
-                            <ComboBoxItem Content="Bayi" Tag="3"/>
-                        </ComboBox>
-                    </StackPanel>
-                </StackPanel>
+                        <!-- Row 4: Bayi (full width) -->
+                        <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,0">
+                            <TextBlock Text="Bayi" 
+                                      Foreground="{StaticResource PrimaryTextBrush}" 
+                                      FontWeight="SemiBold"
+                                      FontSize="12"
+                                      Margin="0,0,0,5"/>
+                            <ComboBox Name="cmbBayi" 
+                                     DisplayMemberPath="BayiAdi"
+                                     SelectedValuePath="BayiId"
+                                     SelectionChanged="CmbBayi_SelectionChanged"/>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
 
                 <!-- Buttons -->
                 <StackPanel Grid.Row="2" Orientation="Horizontal" 
                            HorizontalAlignment="Right" 
-                           Margin="0,25,0,0">
+                           Margin="0,20,0,0">
                     <Button Name="btnIptal" 
                            Content="İptal" 
                            Click="BtnIptal_Click"
                            Background="#E0E0E0" 
                            Foreground="{StaticResource PrimaryTextBrush}"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Height="40"
                            Width="100"
-                           Margin="0,0,10,0"/>
+                           Cursor="Hand"
+                           Margin="0,0,10,0"
+                           BorderThickness="0"/>
                     <Button Name="btnKaydet" 
                            Content="💾 Kaydet" 
                            Click="BtnKaydet_Click"
                            Background="{StaticResource AccentBrush}" 
                            Foreground="White"
-                           Width="120"/>
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Height="40"
+                           Width="120"
+                           Cursor="Hand"
+                           BorderThickness="0"/>
                 </StackPanel>
             </Grid>
         </Border>
     </Grid>
 </Window>
-

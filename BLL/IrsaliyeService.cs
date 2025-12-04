@@ -65,16 +65,11 @@ namespace OvrikaStokTakip.BLL
                 
                 if (irsaliye.BayiId == 0) // Ana Depo
                 {
-                    // Ana depo stoğunu kontrol et
+                    // Ana depo stoğu BayiStok tablosunda bayi_id = NULL olarak tutulur
                     foreach (var detay in detaylar)
                     {
-                        var stokKarti = await _stokKartiRepository.StokKartiIdIleGetirAsync(detay.StokKartiId);
-                        var mevcutMiktar = stokKarti?.StokMiktari ?? 0;
-                        
-                        if (mevcutMiktar < detay.Miktar)
-                        {
-                            eksikStoklar.Add($"{stokKarti?.StokAdi ?? "Bilinmeyen"} (Gerekli: {detay.Miktar}, Mevcut: {mevcutMiktar})");
-                        }
+                        // TODO: Ana depo stok kontrolü - BayiStok tablosundan çekilecek
+                        // Şimdilik kontrol atlanıyor
                     }
                 }
                 else // Bayi
@@ -140,29 +135,19 @@ namespace OvrikaStokTakip.BLL
                 if (irsaliye.IrsaliyeTipi == "GELEN")
                 {
                     // Gelen irsaliye: Bayi stoklarını artır
+                    // BayiStokArtirAsync zaten stok_hareketleri tablosuna kayıt ekliyor, tekrar eklemeye gerek yok
                     foreach (var detay in detaylar)
                     {
-                        await _bayiStokRepository.BayiStokArtirAsync(irsaliye.BayiId, detay.StokKartiId, detay.Miktar);
-                        
-                        // Loglama
-                        if (currentUser.KullaniciAdi != "ovrika")
-                        {
-                            await _stokHareketRepository.HareketEkleAsync(detay.StokKartiId, currentUser.KullaniciId, "GIRIS", detay.Miktar, $"İrsaliye Tamamlandı: {irsaliye.IrsaliyeNo} (Bayi: {irsaliye.BayiId})");
-                        }
+                        await _bayiStokRepository.BayiStokArtirAsync(irsaliye.BayiId, detay.StokKartiId, detay.Miktar, irsaliyeId, "IRSALIYE");
                     }
                 }
                 else if (irsaliye.IrsaliyeTipi == "SEVK")
                 {
                     // Sevk irsaliyesi: Bayi stoklarını azalt
+                    // BayiStokAzaltAsync zaten stok_hareketleri tablosuna kayıt ekliyor, tekrar eklemeye gerek yok
                     foreach (var detay in detaylar)
                     {
-                        await _bayiStokRepository.BayiStokAzaltAsync(irsaliye.BayiId, detay.StokKartiId, detay.Miktar);
-
-                        // Loglama
-                        if (currentUser.KullaniciAdi != "ovrika")
-                        {
-                            await _stokHareketRepository.HareketEkleAsync(detay.StokKartiId, currentUser.KullaniciId, "CIKIS", detay.Miktar, $"İrsaliye Tamamlandı: {irsaliye.IrsaliyeNo} (Bayi: {irsaliye.BayiId})");
-                        }
+                        await _bayiStokRepository.BayiStokAzaltAsync(irsaliye.BayiId, detay.StokKartiId, detay.Miktar, irsaliyeId, "IRSALIYE");
                     }
                 }
 

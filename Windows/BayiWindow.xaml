@@ -5,87 +5,166 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="Bayi Paneli" 
-        Height="600" Width="1000"
+        Height="700" Width="1200"
         WindowStartupLocation="CenterScreen"
-        Background="#FAFAFA"
+        Background="#F5F5F5"
         Icon="/Images/OvrikaLogo.png">
     <Window.Resources>
-        <SolidColorBrush x:Key="AccentBrush" Color="#4CAF50" />
-        <SolidColorBrush x:Key="LightAccentBrush" Color="#E8F5E9" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#673AB7" />
+        <SolidColorBrush x:Key="LightAccentBrush" Color="#EDE7F6" />
         <SolidColorBrush x:Key="PrimaryTextBrush" Color="#424242" />
+        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#757575" />
+        <SolidColorBrush x:Key="HoverBrush" Color="#7E57C2" />
+        <SolidColorBrush x:Key="CardBackground" Color="#FFFFFF" />
+        
+        <!-- Menu Button Style -->
+        <Style x:Key="MenuButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="20,15"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" 
+                                Background="{TemplateBinding Background}" 
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{StaticResource LightAccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
     
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="60"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-        <!-- Header -->
-        <Border Grid.Row="0" Background="{StaticResource AccentBrush}">
+        <!-- Sidebar Menu -->
+        <Border Grid.Column="0" Background="{StaticResource CardBackground}" BorderBrush="#E0E0E0" BorderThickness="0,0,1,0">
             <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                
-                <TextBlock Grid.Column="0" Text="BAYİ PANELİ" 
-                          FontSize="20" FontWeight="Bold" 
-                          Foreground="White" 
-                          VerticalAlignment="Center" 
-                          Margin="20,0"/>
-                
-                <StackPanel Grid.Column="1" Orientation="Horizontal" 
-                           VerticalAlignment="Center" Margin="20,0">
-                    <TextBlock Name="txtKullaniciAdi" 
-                              Foreground="White" 
-                              VerticalAlignment="Center" 
-                              Margin="0,0,15,0"/>
-                    <Button Name="btnCikis" Content="Çıkış" 
-                           Click="BtnCikis_Click"
-                           Background="#66BB6A" 
-                           Foreground="White" 
-                           BorderThickness="0" 
-                           Padding="15,5" 
-                           Cursor="Hand"/>
-                </StackPanel>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Logo/Title -->
+                <Border Grid.Row="0" Background="{StaticResource AccentBrush}" Padding="20,25">
+                    <StackPanel>
+                        <TextBlock Text="🏢" FontSize="32" HorizontalAlignment="Center" Margin="0,0,0,5"/>
+                        <TextBlock Text="BAYİ PANELİ" 
+                                  FontSize="18" FontWeight="Bold" 
+                                  Foreground="White" 
+                                  HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Menu Items -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10,20">
+                        <Button Name="btnBayiStok" Style="{StaticResource MenuButtonStyle}" Click="BtnBayiStok_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="📦" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Stoklarım" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                       
+
+                        <Button Name="btnFaturalarim" Style="{StaticResource MenuButtonStyle}" Click="BtnFaturalarim_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="🧾" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Giriş İrsaliyeleri" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Name="btnCikisFaturalarim" Style="{StaticResource MenuButtonStyle}" Click="BtnCikisFaturalarim_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="📤" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Çıkış İrsaliyeleri" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Name="btnBayiBilgileri" Style="{StaticResource MenuButtonStyle}" Click="BtnBayiBilgileri_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="🏢" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Bayi Bilgilerim" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Name="btnKullaniciBilgileri" Style="{StaticResource MenuButtonStyle}" Click="BtnKullaniciBilgileri_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="👤" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Kullanıcı Bilgilerim" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Name="btnSifreDegistir" Style="{StaticResource MenuButtonStyle}" Click="BtnSifreDegistir_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="🔐" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Şifre Değiştir" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- User Info & Logout -->
+                <Border Grid.Row="2" Background="{StaticResource LightAccentBrush}" Padding="15">
+                    <StackPanel>
+                        <TextBlock Name="txtKullaniciAdi" 
+                                  Foreground="{StaticResource AccentBrush}" 
+                                  FontWeight="SemiBold"
+                                  Margin="0,0,0,10"/>
+                        <Button Name="btnCikis" Content="🚪 Çıkış Yap" 
+                               Click="BtnCikis_Click"
+                               Background="{StaticResource AccentBrush}" 
+                               Foreground="White" 
+                               BorderThickness="0" 
+                               Padding="15,8" 
+                               Cursor="Hand"
+                               FontSize="14"
+                               FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
             </Grid>
         </Border>
 
-        <!-- Content -->
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="250"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-
-            <!-- Sidebar Menu -->
-            <Border Grid.Column="0" Background="{StaticResource LightAccentBrush}" BorderBrush="#C8E6C9" BorderThickness="0,0,1,0">
-                <StackPanel Margin="10,20">
-                    <Button Name="btnBayiStok" 
-                           Content="📦 Stoklarım" 
-                           Click="BtnBayiStok_Click"
-                           Background="Transparent"
-                           Foreground="{StaticResource PrimaryTextBrush}"
-                           FontSize="14"
-                           FontWeight="SemiBold"
-                           HorizontalContentAlignment="Left"
-                           Padding="15,10"
-                           Margin="0,0,0,5"
-                           BorderThickness="0"
-                           Cursor="Hand"/>
-                </StackPanel>
+        <!-- Main Content Area -->
+        <Grid Grid.Column="1" Margin="20">
+            <Border Background="{StaticResource CardBackground}" 
+                   CornerRadius="8" 
+                   Padding="30"
+                   Effect="{x:Null}">
+                <ContentControl Name="contentArea">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="👋" FontSize="64" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+                        <TextBlock Text="Hoş Geldiniz!" 
+                                  FontSize="28" 
+                                  FontWeight="Bold"
+                                  Foreground="{StaticResource AccentBrush}"
+                                  HorizontalAlignment="Center"
+                                  Margin="0,0,0,10"/>
+                        <TextBlock Text="Sol menüden bir işlem seçin" 
+                                  FontSize="16" 
+                                  Foreground="{StaticResource SecondaryTextBrush}"
+                                  HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </ContentControl>
             </Border>
-
-            <!-- Main Content -->
-            <Grid Grid.Column="1" Margin="20">
-                <TextBlock Text="Bayi Paneli" 
-                          FontSize="18" 
-                          Foreground="{StaticResource PrimaryTextBrush}"
-                          VerticalAlignment="Center"
-                          HorizontalAlignment="Center"/>
-            </Grid>
         </Grid>
     </Grid>
 </Window>
-

@@ -61,52 +61,166 @@
                               FontWeight="Bold"
                               Foreground="{StaticResource AccentBrush}"
                               Margin="0,0,0,5"/>
-                    <TextBlock Text="Bayilerin stok durumlarını görüntüleyin" 
+                    <TextBlock Name="txtBayiAdi"
+                              Text=""
                               FontSize="13" 
                               Foreground="{StaticResource SecondaryTextBrush}"/>
                 </StackPanel>
                 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" >
-                    <ComboBox Name="cmbBayi" 
-                             Width="250"
-                             DisplayMemberPath="BayiAdi"
-                             SelectedValuePath="BayiId"
-                             SelectionChanged="CmbBayi_SelectionChanged"/>
                     <Button Name="btnYenile" 
                            Content="🔄 Yenile" 
                            Click="BtnYenile_Click"
                            Background="{StaticResource AccentBrush}" 
                            Foreground="White"
-                           Width="100"/>
+                           Width="110"
+                           Margin="0,0,0,0"/>
                 </StackPanel>
             </Grid>
         </Border>
 
-        <!-- DataGrid -->
+        <!-- DataGrid + Arama -->
         <Border Grid.Row="1" Background="{StaticResource CardBackground}" 
                CornerRadius="8" 
-               Padding="20"
+               Padding="0"
                BorderBrush="{StaticResource BorderBrush}"
                BorderThickness="1">
-            <DataGrid Name="dgBayiStoklar" 
-                     AutoGenerateColumns="False"
-                     IsReadOnly="True"
-                     SelectionMode="Single"
-                     HeadersVisibility="Column"
-                     GridLinesVisibility="All"
-                     BorderThickness="0"
-                     CanUserAddRows="False"
-                     RowHeight="40">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="Stok Kodu" Binding="{Binding StokKarti.StokKodu}" Width="150"/>
-                    <DataGridTextColumn Header="Barkod" Binding="{Binding StokKarti.Barkod}" Width="150"/>
-                    <DataGridTextColumn Header="Stok Adı" Binding="{Binding StokKarti.StokAdi}" Width="*"/>
-                    <DataGridTextColumn Header="Miktar" Binding="{Binding Miktar}" Width="100"/>
-                    <DataGridTextColumn Header="Son Güncelleme" 
-                                       Binding="{Binding SonGuncellemeTarihi, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}" 
-                                       Width="150"/>
-                </DataGrid.Columns>
-            </DataGrid>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Arama Kutusu -->
+                <Border Grid.Row="0"
+                       Margin="20,20,20,10"
+                       BorderBrush="{StaticResource BorderBrush}"
+                       BorderThickness="1"
+                       CornerRadius="4"
+                       Background="White"
+                       Height="40">
+                    <Grid>
+                        <TextBlock Text="🔍 Stok kodu, stok adı veya barkod ara..." 
+                                  Foreground="#999999" 
+                                  FontSize="13"
+                                  VerticalAlignment="Center"
+                                  Margin="12,0,0,0"
+                                  IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=txtArama}" Value="">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBox Name="txtArama"
+                                FontSize="14"
+                                VerticalContentAlignment="Center"
+                                Padding="12,0"
+                                BorderThickness="0"
+                                Background="Transparent"
+                                TextChanged="TxtArama_TextChanged"/>
+                    </Grid>
+                </Border>
+
+                <!-- DataGrid -->
+                <DataGrid Name="dgBayiStoklar" 
+                         Grid.Row="1"
+                         Margin="20,0,20,20"
+                         AutoGenerateColumns="False"
+                         IsReadOnly="True"
+                         GridLinesVisibility="None"
+                         HeadersVisibility="Column"
+                         CanUserResizeColumns="True"
+                         CanUserSortColumns="True"
+                         SelectionMode="Single"
+                         Background="Transparent"
+                         RowBackground="White"
+                         AlternatingRowBackground="#F8FAFC"
+                         BorderThickness="0"
+                         FontSize="13"
+                         RowHeight="52"
+                         CanUserAddRows="False"
+                         CanUserDeleteRows="False"
+                         CanUserReorderColumns="False"
+                         CanUserResizeRows="False"
+                         HorizontalScrollBarVisibility="Auto"
+                         VerticalScrollBarVisibility="Auto">
+                    
+                    <!-- Column Header Style -->
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="#673AB7"/>
+                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="FontSize" Value="14"/>
+                            <Setter Property="Height" Value="45"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                            <Setter Property="Padding" Value="15,0,10,0"/>
+                            <Setter Property="BorderThickness" Value="0,0,1,0"/>
+                            <Setter Property="BorderBrush" Value="#7E57C2"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
+                    
+                    <!-- Cell Style -->
+                    <DataGrid.CellStyle>
+                        <Style TargetType="DataGridCell">
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                            <Setter Property="Padding" Value="0"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="DataGridCell">
+                                        <Border Background="{TemplateBinding Background}"
+                                               BorderBrush="{TemplateBinding BorderBrush}"
+                                               BorderThickness="0"
+                                               Padding="15,0,10,0">
+                                            <ContentPresenter VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="#EDE7F6"/>
+                                    <Setter Property="Foreground" Value="#4527A0"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.CellStyle>
+                    
+                    <!-- Row Style -->
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="BorderBrush" Value="#E8E8E8"/>
+                            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#F3E5F5"/>
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="#EDE7F6"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                    
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Stok Kodu" Binding="{Binding StokKarti.StokKodu}" Width="150"/>
+                        <DataGridTextColumn Header="Barkod" Binding="{Binding StokKarti.Barkod}" Width="150"/>
+                        <DataGridTextColumn Header="Stok Adı" Binding="{Binding StokKarti.StokAdi}" Width="*"/>
+                        <DataGridTextColumn Header="Miktar" Binding="{Binding Miktar}" Width="100"/>
+                        <DataGridTextColumn Header="Son Güncelleme" 
+                                           Binding="{Binding SonGuncellemeTarihi, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}" 
+                                           Width="150"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
         </Border>
     </Grid>
 </Window>

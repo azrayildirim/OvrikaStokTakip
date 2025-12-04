@@ -31,10 +31,11 @@ namespace OvrikaStokTakip.Windows
             var stokKartiRepository = new StokKartiRepository();
             var stokHareketRepository = new StokHareketRepository();
             var bayiStokRepository = new BayiStokRepository();
+            var girisFaturaRepository = new GirisFaturaRepository();
             var loggerService = new OvrikaStokTakip.Services.LoggerService();
             
             _stokAlimService = new StokAlimService(stokKartiRepository);
-            _stokGirisService = new StokGirisService(stokKartiRepository, stokHareketRepository, bayiStokRepository, loggerService);
+            _stokGirisService = new StokGirisService(stokKartiRepository, stokHareketRepository, bayiStokRepository, girisFaturaRepository, loggerService);
 
             Loaded += StogaEkleWindow_Loaded;
         }
@@ -123,17 +124,55 @@ namespace OvrikaStokTakip.Windows
             var itemsToAdd = ReadyProductsGrid.ItemsSource as List<AnalizUrunItem>;
             if (itemsToAdd == null || itemsToAdd.Count == 0) return;
 
+            // Butonu devre dışı bırak - çift tıklamayı önle
+            AddButton.IsEnabled = false;
+
             // Kullanıcı bilgisi constructor'dan geliyor
             var currentUser = _currentUser;
 
             int successCount = 0;
             var failedItems = new List<(AnalizUrunItem Item, string ErrorMessage)>();
             ProcessedBarcodes.Clear(); // İşlenen barkodları temizle
+            
+            // Aynı ürünün iki kez işlenmesini önlemek için kontrol
+            var islenenStokKartiIdler = new HashSet<int>();
+
+            // Tüm ürünler için tek bir fatura oluştur
+            int? faturaId = null;
+            string faturaNo = "";
+            int hedefBayiId = _bayiId ?? 0;
+            
+            try
+            {
+                var girisFaturaRepository = new GirisFaturaRepository();
+                faturaNo = await girisFaturaRepository.YeniFaturaNoOlusturAsync(hedefBayiId);
+                var fatura = new GirisFatura
+                {
+                    BayiId = hedefBayiId,
+                    FaturaNo = faturaNo,
+                    FaturaTarihi = DateTime.Now
+                };
+                
+                faturaId = await girisFaturaRepository.FaturaEkleAsync(fatura);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Fatura oluşturulurken hata oluştu: {ex.Message}", "Hata", 
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
 
             foreach (var item in itemsToAdd)
             {
                 try
                 {
+                    // Aynı ürünün iki kez işlenmesini önle
+                    if (islenenStokKartiIdler.Contains(item.StokKarti.StokKartiId))
+                    {
+                        failedItems.Add((item, "Bu ürün zaten işlenmiş."));
+                        continue;
+                    }
+                    
                     // If it's a "Tamamlandı" product (Main Product from parts), we do NOT deduct parts (altUrunleriDus = false)
                     // If it's a "Hazır" product (Simple Product), we use default behavior (altUrunleriDus = true), 
                     // though simple products don't have sub-products so it doesn't matter much.
@@ -147,7 +186,17 @@ namespace OvrikaStokTakip.Windows
                         altUrunleriDus = false; 
                     }
 
-                    var result = await _stokGirisService.StokGirisiYapAsync(item.StokKarti.StokKartiId, item.Adet, currentUser, _bayiId, altUrunleriDus);
+                    // Aynı fatura ID'sini kullanarak stok girişi yap
+                    var result = await _stokGirisService.StokGirisiYapAsync(
+                        item.StokKarti.StokKartiId, 
+                        item.Adet, 
+                        currentUser, 
+                        _bayiId, 
+                        altUrunleriDus, 
+                        faturaId);
+                    
+                    // İşlenen ürünü işaretle
+                    islenenStokKartiIdler.Add(item.StokKarti.StokKartiId);
                     
                     if (result.Basarili)
                     {
@@ -174,7 +223,7 @@ namespace OvrikaStokTakip.Windows
             }
 
             // Sonuç mesajını hazırla
-            string message = $"✓ {successCount} ürün başarıyla stoğa eklendi.";
+            string message = $"✓ {successCount} ürün başarıyla stoğa eklendi.\nFatura No: {faturaNo}";
             
             if (failedItems.Count > 0)
             {
@@ -206,6 +255,8 @@ namespace OvrikaStokTakip.Windows
                     ReadyProductsGrid.ItemsSource = retryItems;
                     // Tekrar analiz et
                     await AnalyzeAndRefreshAsync();
+                    // Butonu tekrar etkinleştir
+                    AddButton.IsEnabled = true;
                     return; // Pencereyi kapatma, kullanıcı tekrar deneyebilsin
                 }
             }
@@ -213,6 +264,9 @@ namespace OvrikaStokTakip.Windows
             {
                 MessageBox.Show(message, "İşlem Başarılı", MessageBoxButton.OK, MessageBoxImage.Information);
             }
+
+            // Butonu tekrar etkinleştir (eğer pencere kapanmıyorsa)
+            AddButton.IsEnabled = true;
 
             // Başarılı işlem sonrası ana pencereye geri dön
             this.DialogResult = true;

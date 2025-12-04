@@ -10,5 +10,6 @@ namespace OvrikaStokTakip.DAL
         Task<int> KullaniciEkleAsync(Kullanici kullanici);
         Task<bool> KullaniciGuncelleAsync(Kullanici kullanici);
         Task<bool> KullaniciSilAsync(int kullaniciId);
+        Task<bool> KullaniciAktifEtAsync(int kullaniciId);
     }
 }

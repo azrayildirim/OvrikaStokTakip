@@ -11,8 +11,8 @@ namespace OvrikaStokTakip.DAL
             await connection.OpenAsync();
 
             const string query = @"
-                INSERT INTO stok_kartlari (stok_kodu, urun_kodu, barkod, stok_adi, aciklama, stok_miktari, ust_urun_stok_kodu, gerekli_adet, bayi_id, olusturma_tarihi)
-                VALUES (@StokKodu, @UrunKodu, @Barkod, @StokAdi, @Aciklama, @StokMiktari, @UstUrunStokKodu, @GerekliAdet, @BayiId, @OlusturmaTarihi)
+                INSERT INTO stok_kartlari (stok_kodu, urun_kodu, barkod, stok_adi, aciklama, urun_aile, ust_urun_stok_kodu, gerekli_adet, bayi_id, olusturma_tarihi)
+                VALUES (@StokKodu, @UrunKodu, @Barkod, @StokAdi, @Aciklama, @UrunAile, @UstUrunStokKodu, @GerekliAdet, @BayiId, @OlusturmaTarihi)
                 RETURNING stok_karti_id";
 
             using var command = new NpgsqlCommand(query, connection);
@@ -21,7 +21,7 @@ namespace OvrikaStokTakip.DAL
             command.Parameters.AddWithValue("@Barkod", (object?)stokKarti.Barkod ?? DBNull.Value);
             command.Parameters.AddWithValue("@StokAdi", stokKarti.StokAdi);
             command.Parameters.AddWithValue("@Aciklama", (object?)stokKarti.Aciklama ?? DBNull.Value);
-            command.Parameters.AddWithValue("@StokMiktari", stokKarti.StokMiktari);
+            command.Parameters.AddWithValue("@UrunAile", (object?)stokKarti.UrunAile ?? DBNull.Value);
             command.Parameters.AddWithValue("@UstUrunStokKodu", (object?)stokKarti.UstUrunStokKodu ?? DBNull.Value);
             command.Parameters.AddWithValue("@GerekliAdet", stokKarti.GerekliAdet);
             command.Parameters.AddWithValue("@BayiId", (object?)stokKarti.BayiId ?? DBNull.Value);
@@ -39,7 +39,7 @@ namespace OvrikaStokTakip.DAL
             await connection.OpenAsync();
 
             const string query = @"
-                SELECT stok_karti_id, stok_kodu, urun_kodu, barkod, stok_adi, aciklama, stok_miktari, ust_urun_stok_kodu, gerekli_adet, bayi_id, olusturma_tarihi 
+                SELECT stok_karti_id, stok_kodu, urun_kodu, barkod, stok_adi, aciklama, urun_aile, ust_urun_stok_kodu, gerekli_adet, bayi_id, olusturma_tarihi 
                 FROM stok_kartlari 
                 ORDER BY stok_adi";
 
@@ -56,7 +56,7 @@ namespace OvrikaStokTakip.DAL
                     Barkod = reader.IsDBNull(3) ? null : reader.GetString(3),
                     StokAdi = reader.GetString(4),
                     Aciklama = reader.IsDBNull(5) ? null : reader.GetString(5),
-                    StokMiktari = reader.GetInt32(6),
+                    UrunAile = reader.IsDBNull(6) ? null : reader.GetString(6),
                     UstUrunStokKodu = reader.IsDBNull(7) ? null : reader.GetString(7),
                     GerekliAdet = reader.GetInt32(8),
                     BayiId = reader.IsDBNull(9) ? null : reader.GetInt32(9),
@@ -73,7 +73,7 @@ namespace OvrikaStokTakip.DAL
             await connection.OpenAsync();
 
             const string query = @"
-                SELECT stok_karti_id, stok_kodu, urun_kodu, barkod, stok_adi, aciklama, stok_miktari, ust_urun_stok_kodu, gerekli_adet, bayi_id, olusturma_tarihi 
+                SELECT stok_karti_id, stok_kodu, urun_kodu, barkod, stok_adi, aciklama, urun_aile, ust_urun_stok_kodu, gerekli_adet, bayi_id, olusturma_tarihi 
                 FROM stok_kartlari 
                 WHERE stok_karti_id = @StokKartiId";
 
@@ -92,7 +92,7 @@ namespace OvrikaStokTakip.DAL
                     Barkod = reader.IsDBNull(3) ? null : reader.GetString(3),
                     StokAdi = reader.GetString(4),
                     Aciklama = reader.IsDBNull(5) ? null : reader.GetString(5),
-                    StokMiktari = reader.GetInt32(6),
+                    UrunAile = reader.IsDBNull(6) ? null : reader.GetString(6),
                     UstUrunStokKodu = reader.IsDBNull(7) ? null : reader.GetString(7),
                     GerekliAdet = reader.GetInt32(8),
                     BayiId = reader.IsDBNull(9) ? null : reader.GetInt32(9),
@@ -109,7 +109,7 @@ namespace OvrikaStokTakip.DAL
             await connection.OpenAsync();
 
             const string query = @"
-                SELECT stok_karti_id, stok_kodu, urun_kodu, barkod, stok_adi, aciklama, stok_miktari, ust_urun_stok_kodu, gerekli_adet, bayi_id, olusturma_tarihi 
+                SELECT stok_karti_id, stok_kodu, urun_kodu, barkod, stok_adi, aciklama, urun_aile, ust_urun_stok_kodu, gerekli_adet, bayi_id, olusturma_tarihi 
                 FROM stok_kartlari 
                 WHERE stok_kodu = @StokKodu";
 
@@ -128,7 +128,7 @@ namespace OvrikaStokTakip.DAL
                     Barkod = reader.IsDBNull(3) ? null : reader.GetString(3),
                     StokAdi = reader.GetString(4),
                     Aciklama = reader.IsDBNull(5) ? null : reader.GetString(5),
-                    StokMiktari = reader.GetInt32(6),
+                    UrunAile = reader.IsDBNull(6) ? null : reader.GetString(6),
                     UstUrunStokKodu = reader.IsDBNull(7) ? null : reader.GetString(7),
                     GerekliAdet = reader.GetInt32(8),
                     BayiId = reader.IsDBNull(9) ? null : reader.GetInt32(9),
@@ -145,7 +145,7 @@ namespace OvrikaStokTakip.DAL
             await connection.OpenAsync();
 
             const string query = @"
-                SELECT stok_karti_id, stok_kodu, urun_kodu, barkod, stok_adi, aciklama, stok_miktari, ust_urun_stok_kodu, gerekli_adet, bayi_id, olusturma_tarihi 
+                SELECT stok_karti_id, stok_kodu, urun_kodu, barkod, stok_adi, aciklama, urun_aile, ust_urun_stok_kodu, gerekli_adet, bayi_id, olusturma_tarihi 
                 FROM stok_kartlari 
                 WHERE barkod = @Barkod";
 
@@ -164,7 +164,7 @@ namespace OvrikaStokTakip.DAL
                     Barkod = reader.GetString(3),
                     StokAdi = reader.GetString(4),
                     Aciklama = reader.IsDBNull(5) ? null : reader.GetString(5),
-                    StokMiktari = reader.GetInt32(6),
+                    UrunAile = reader.IsDBNull(6) ? null : reader.GetString(6),
                     UstUrunStokKodu = reader.IsDBNull(7) ? null : reader.GetString(7),
                     GerekliAdet = reader.GetInt32(8),
                     BayiId = reader.IsDBNull(9) ? null : reader.GetInt32(9),
@@ -183,8 +183,7 @@ namespace OvrikaStokTakip.DAL
             const string query = @"
                 UPDATE stok_kartlari 
                 SET stok_kodu = @StokKodu, urun_kodu = @UrunKodu, barkod = @Barkod, stok_adi = @StokAdi, 
-                    aciklama = @Aciklama, stok_miktari = @StokMiktari, 
-                    ust_urun_stok_kodu = @UstUrunStokKodu, gerekli_adet = @GerekliAdet, bayi_id = @BayiId
+                    aciklama = @Aciklama, urun_aile = @UrunAile, ust_urun_stok_kodu = @UstUrunStokKodu, gerekli_adet = @GerekliAdet, bayi_id = @BayiId
                 WHERE stok_karti_id = @StokKartiId";
 
             using var command = new NpgsqlCommand(query, connection);
@@ -194,7 +193,7 @@ namespace OvrikaStokTakip.DAL
             command.Parameters.AddWithValue("@Barkod", (object?)stokKarti.Barkod ?? DBNull.Value);
             command.Parameters.AddWithValue("@StokAdi", stokKarti.StokAdi);
             command.Parameters.AddWithValue("@Aciklama", (object?)stokKarti.Aciklama ?? DBNull.Value);
-            command.Parameters.AddWithValue("@StokMiktari", stokKarti.StokMiktari);
+            command.Parameters.AddWithValue("@UrunAile", (object?)stokKarti.UrunAile ?? DBNull.Value);
             command.Parameters.AddWithValue("@UstUrunStokKodu", (object?)stokKarti.UstUrunStokKodu ?? DBNull.Value);
             command.Parameters.AddWithValue("@GerekliAdet", stokKarti.GerekliAdet);
             command.Parameters.AddWithValue("@BayiId", (object?)stokKarti.BayiId ?? DBNull.Value);
@@ -208,13 +207,85 @@ namespace OvrikaStokTakip.DAL
             using var connection = DatabaseConnection.CreateConnection();
             await connection.OpenAsync();
 
-            const string query = "DELETE FROM stok_kartlari WHERE stok_karti_id = @StokKartiId";
+            // Transaction kullanarak tüm silme işlemlerini atomik hale getir
+            using var transaction = await connection.BeginTransactionAsync();
 
-            using var command = new NpgsqlCommand(query, connection);
-            command.Parameters.AddWithValue("@StokKartiId", stokKartiId);
+            try
+            {
+                // Önce silinecek stok kartını getir (aynı connection ve transaction içinde)
+                const string getQuery = @"
+                    SELECT stok_karti_id, stok_kodu, urun_kodu, barkod, stok_adi, aciklama, urun_aile, ust_urun_stok_kodu, gerekli_adet, bayi_id, olusturma_tarihi 
+                    FROM stok_kartlari 
+                    WHERE stok_karti_id = @StokKartiId";
 
-            var affectedRows = await command.ExecuteNonQueryAsync();
-            return affectedRows > 0;
+                StokKarti? stokKarti = null;
+                using (var getCommand = new NpgsqlCommand(getQuery, connection, transaction))
+                {
+                    getCommand.Parameters.AddWithValue("@StokKartiId", stokKartiId);
+                    using var reader = await getCommand.ExecuteReaderAsync();
+                    
+                    if (await reader.ReadAsync())
+                    {
+                        stokKarti = new StokKarti
+                        {
+                            StokKartiId = reader.GetInt32(0),
+                            StokKodu = reader.GetString(1),
+                            UrunKodu = reader.IsDBNull(2) ? null : reader.GetString(2),
+                            Barkod = reader.IsDBNull(3) ? null : reader.GetString(3),
+                            StokAdi = reader.GetString(4),
+                            Aciklama = reader.IsDBNull(5) ? null : reader.GetString(5),
+                            UrunAile = reader.IsDBNull(6) ? null : reader.GetString(6),
+                            UstUrunStokKodu = reader.IsDBNull(7) ? null : reader.GetString(7),
+                            GerekliAdet = reader.GetInt32(8),
+                            BayiId = reader.IsDBNull(9) ? null : reader.GetInt32(9),
+                            OlusturmaTarihi = reader.IsDBNull(10) ? null : reader.GetDateTime(10)
+                        };
+                    }
+                }
+
+                if (stokKarti == null)
+                {
+                    await transaction.RollbackAsync();
+                    return false;
+                }
+
+                // Eğer bu bir ana ürün ise (ust_urun_stok_kodu NULL veya boş), alt ürünlerini de sil
+                if (string.IsNullOrWhiteSpace(stokKarti.UstUrunStokKodu))
+                {
+                    // Alt ürünleri sil
+                    const string altUrunSilQuery = @"
+                        DELETE FROM stok_kartlari 
+                        WHERE ust_urun_stok_kodu = @StokKodu";
+
+                    using var altUrunCommand = new NpgsqlCommand(altUrunSilQuery, connection, transaction);
+                    altUrunCommand.Parameters.AddWithValue("@StokKodu", stokKarti.StokKodu);
+                    await altUrunCommand.ExecuteNonQueryAsync();
+                }
+
+                // Ana ürünü sil
+                const string query = "DELETE FROM stok_kartlari WHERE stok_karti_id = @StokKartiId";
+
+                using var command = new NpgsqlCommand(query, connection, transaction);
+                command.Parameters.AddWithValue("@StokKartiId", stokKartiId);
+
+                var affectedRows = await command.ExecuteNonQueryAsync();
+
+                if (affectedRows > 0)
+                {
+                    await transaction.CommitAsync();
+                    return true;
+                }
+                else
+                {
+                    await transaction.RollbackAsync();
+                    return false;
+                }
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
         public async Task<List<StokKarti>> AnaUrunleriGetirAsync()
@@ -225,7 +296,7 @@ namespace OvrikaStokTakip.DAL
             await connection.OpenAsync();
 
             const string query = @"
-                SELECT stok_karti_id, stok_kodu, urun_kodu, barkod, stok_adi, aciklama, stok_miktari, ust_urun_stok_kodu, gerekli_adet, bayi_id, olusturma_tarihi 
+                SELECT stok_karti_id, stok_kodu, urun_kodu, barkod, stok_adi, aciklama, urun_aile, ust_urun_stok_kodu, gerekli_adet, bayi_id, olusturma_tarihi 
                 FROM stok_kartlari 
                 WHERE ust_urun_stok_kodu IS NULL OR ust_urun_stok_kodu = ''
                 ORDER BY stok_adi";
@@ -243,7 +314,7 @@ namespace OvrikaStokTakip.DAL
                     Barkod = reader.IsDBNull(3) ? null : reader.GetString(3),
                     StokAdi = reader.GetString(4),
                     Aciklama = reader.IsDBNull(5) ? null : reader.GetString(5),
-                    StokMiktari = reader.GetInt32(6),
+                    UrunAile = reader.IsDBNull(6) ? null : reader.GetString(6),
                     UstUrunStokKodu = reader.IsDBNull(7) ? null : reader.GetString(7),
                     GerekliAdet = reader.GetInt32(8),
                     BayiId = reader.IsDBNull(9) ? null : reader.GetInt32(9),
@@ -262,7 +333,7 @@ namespace OvrikaStokTakip.DAL
             await connection.OpenAsync();
 
             const string query = @"
-                SELECT stok_karti_id, stok_kodu, urun_kodu, barkod, stok_adi, aciklama, stok_miktari, ust_urun_stok_kodu, gerekli_adet, bayi_id, olusturma_tarihi 
+                SELECT stok_karti_id, stok_kodu, urun_kodu, barkod, stok_adi, aciklama, urun_aile, ust_urun_stok_kodu, gerekli_adet, bayi_id, olusturma_tarihi 
                 FROM stok_kartlari 
                 WHERE ust_urun_stok_kodu = @UstUrunStokKodu
                 ORDER BY stok_adi";
@@ -282,7 +353,7 @@ namespace OvrikaStokTakip.DAL
                     Barkod = reader.IsDBNull(3) ? null : reader.GetString(3),
                     StokAdi = reader.GetString(4),
                     Aciklama = reader.IsDBNull(5) ? null : reader.GetString(5),
-                    StokMiktari = reader.GetInt32(6),
+                    UrunAile = reader.IsDBNull(6) ? null : reader.GetString(6),
                     UstUrunStokKodu = reader.GetString(7),
                     GerekliAdet = reader.GetInt32(8),
                     BayiId = reader.IsDBNull(9) ? null : reader.GetInt32(9),

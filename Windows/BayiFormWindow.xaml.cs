@@ -1,7 +1,6 @@
-using System;
-using System.Windows;
 using OvrikaStokTakip.DAL;
 using OvrikaStokTakip.Models;
+using System.Windows;
 
 namespace OvrikaStokTakip.Windows
 {
@@ -21,9 +20,15 @@ namespace OvrikaStokTakip.Windows
             _bayi = bayi;
             txtBaslik.Text = "✏️ Bayi Düzenle";
             txtBayiAdi.Text = bayi.BayiAdi;
-            txtAdres.Text = bayi.Adres ?? string.Empty;
+            txtVergiNo.Text = bayi.VergiNo ?? string.Empty;
+            txtVergiDairesi.Text = bayi.VergiDairesi ?? string.Empty;
+            txtTicaretSicilNo.Text = bayi.TicaretSicilNo ?? string.Empty;
+            txtMernisNo.Text = bayi.MernisNo ?? string.Empty;
+            txtWebSitesi.Text = bayi.WebSitesi ?? string.Empty;
             txtTelefon.Text = bayi.Telefon ?? string.Empty;
+            txtFax.Text = bayi.Fax ?? string.Empty;
             txtEmail.Text = bayi.Email ?? string.Empty;
+            txtAdres.Text = bayi.Adres ?? string.Empty;
         }
 
         private async void BtnKaydet_Click(object sender, RoutedEventArgs e)
@@ -43,9 +48,16 @@ namespace OvrikaStokTakip.Windows
                     var yeniBayi = new Bayi
                     {
                         BayiAdi = txtBayiAdi.Text.Trim(),
-                        Adres = string.IsNullOrWhiteSpace(txtAdres.Text) ? null : txtAdres.Text.Trim(),
+                        VergiNo = string.IsNullOrWhiteSpace(txtVergiNo.Text) ? null : txtVergiNo.Text.Trim(),
+                        VergiDairesi = string.IsNullOrWhiteSpace(txtVergiDairesi.Text) ? null : txtVergiDairesi.Text.Trim(),
+                        TicaretSicilNo = string.IsNullOrWhiteSpace(txtTicaretSicilNo.Text) ? null : txtTicaretSicilNo.Text.Trim(),
+                        MernisNo = string.IsNullOrWhiteSpace(txtMernisNo.Text) ? null : txtMernisNo.Text.Trim(),
+                        WebSitesi = string.IsNullOrWhiteSpace(txtWebSitesi.Text) ? null : txtWebSitesi.Text.Trim(),
                         Telefon = string.IsNullOrWhiteSpace(txtTelefon.Text) ? null : txtTelefon.Text.Trim(),
+                        Fax = string.IsNullOrWhiteSpace(txtFax.Text) ? null : txtFax.Text.Trim(),
                         Email = string.IsNullOrWhiteSpace(txtEmail.Text) ? null : txtEmail.Text.Trim(),
+                        Adres = string.IsNullOrWhiteSpace(txtAdres.Text) ? null : txtAdres.Text.Trim(),
+                        Aktif = true,
                         OlusturmaTarihi = DateTime.Now
                     };
 
@@ -60,9 +72,15 @@ namespace OvrikaStokTakip.Windows
                 {
                     // Bayi güncelle
                     _bayi.BayiAdi = txtBayiAdi.Text.Trim();
-                    _bayi.Adres = string.IsNullOrWhiteSpace(txtAdres.Text) ? null : txtAdres.Text.Trim();
+                    _bayi.VergiNo = string.IsNullOrWhiteSpace(txtVergiNo.Text) ? null : txtVergiNo.Text.Trim();
+                    _bayi.VergiDairesi = string.IsNullOrWhiteSpace(txtVergiDairesi.Text) ? null : txtVergiDairesi.Text.Trim();
+                    _bayi.TicaretSicilNo = string.IsNullOrWhiteSpace(txtTicaretSicilNo.Text) ? null : txtTicaretSicilNo.Text.Trim();
+                    _bayi.MernisNo = string.IsNullOrWhiteSpace(txtMernisNo.Text) ? null : txtMernisNo.Text.Trim();
+                    _bayi.WebSitesi = string.IsNullOrWhiteSpace(txtWebSitesi.Text) ? null : txtWebSitesi.Text.Trim();
                     _bayi.Telefon = string.IsNullOrWhiteSpace(txtTelefon.Text) ? null : txtTelefon.Text.Trim();
+                    _bayi.Fax = string.IsNullOrWhiteSpace(txtFax.Text) ? null : txtFax.Text.Trim();
                     _bayi.Email = string.IsNullOrWhiteSpace(txtEmail.Text) ? null : txtEmail.Text.Trim();
+                    _bayi.Adres = string.IsNullOrWhiteSpace(txtAdres.Text) ? null : txtAdres.Text.Trim();
 
                     btnKaydet.IsEnabled = false;
                     var basarili = await _bayiRepository.BayiGuncelleAsync(_bayi);
@@ -97,4 +115,3 @@ namespace OvrikaStokTakip.Windows
         }
     }
 }
-

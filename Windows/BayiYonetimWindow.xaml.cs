@@ -44,15 +44,16 @@ namespace OvrikaStokTakip.Windows
             // Toplam bayi sayısı
             txtToplamBayi.Text = _tumBayiler.Count.ToString();
             
-            // Aktif bayiler (örnek: email ve telefonu olan bayiler)
-            var aktifBayiler = _tumBayiler.Count(b => 
-                !string.IsNullOrWhiteSpace(b.Email) && 
-                !string.IsNullOrWhiteSpace(b.Telefon));
+            // Aktif bayiler
+            var aktifBayiler = _tumBayiler.Count(b => b.Aktif);
             txtAktifBayi.Text = aktifBayiler.ToString();
             
-            // Bu ay eklenen bayiler (örnek olarak, gerçekte OlusturmaTarihi alanı gerekir)
-            // Şimdilik rastgele bir sayı gösteriyoruz
-            txtBuAyEklenen.Text = Math.Min(_tumBayiler.Count, 3).ToString();
+            // Bu ay eklenen bayiler
+            var buAyEklenen = _tumBayiler.Count(b => 
+                b.OlusturmaTarihi.HasValue && 
+                b.OlusturmaTarihi.Value.Year == DateTime.Now.Year &&
+                b.OlusturmaTarihi.Value.Month == DateTime.Now.Month);
+            txtBuAyEklenen.Text = buAyEklenen.ToString();
         }
         
         private void TxtArama_TextChanged(object sender, TextChangedEventArgs e)
@@ -68,7 +69,9 @@ namespace OvrikaStokTakip.Windows
                 var filtrelenmis = _tumBayiler.Where(b =>
                     (b.BayiAdi?.ToLower().Contains(aramaMetni) ?? false) ||
                     (b.Telefon?.ToLower().Contains(aramaMetni) ?? false) ||
-                    (b.Email?.ToLower().Contains(aramaMetni) ?? false)
+                    (b.Email?.ToLower().Contains(aramaMetni) ?? false) ||
+                    (b.VergiNo?.ToLower().Contains(aramaMetni) ?? false) ||
+                    (b.Adres?.ToLower().Contains(aramaMetni) ?? false)
                 ).ToList();
                 
                 dgBayiler.ItemsSource = filtrelenmis;
@@ -116,44 +119,59 @@ namespace OvrikaStokTakip.Windows
             }
         }
 
-        private async void BtnSil_Click(object sender, RoutedEventArgs e)
+        private async void BtnDurumDegistir_Click(object sender, RoutedEventArgs e)
         {
             var button = sender as Button;
             if (button?.Tag is int bayiId)
             {
-                var result = MessageBox.Show(
-                    "Bu bayiyi silmek istediğinize emin misiniz?\nBu işlem geri alınamaz!",
-                    "Bayi Sil", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-
-                if (result == MessageBoxResult.Yes)
+                try
                 {
-                    try
+                    var bayi = await _bayiRepository.BayiIdIleGetirAsync(bayiId);
+                    if (bayi != null)
                     {
-                        var basarili = await _bayiRepository.BayiSilAsync(bayiId);
-                        if (basarili)
+                        var durumWindow = new BayiPasifWindow(bayi);
+                        durumWindow.Owner = this;
+                        
+                        if (durumWindow.ShowDialog() == true)
                         {
-                            MessageBox.Show("Bayi başarıyla silindi.", "Başarılı", 
-                                MessageBoxButton.OK, MessageBoxImage.Information);
+                            // İşlem pencerede yapıldı, sadece listeyi yenile
                             LoadBayiler();
                         }
-                        else
-                        {
-                            MessageBox.Show("Bayi silinirken bir hata oluştu.", "Hata", 
-                                MessageBoxButton.OK, MessageBoxImage.Error);
-                        }
                     }
-                    catch (Exception ex)
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Hata: {ex.Message}", "Hata", 
+                        MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+        }
+
+        private async void BtnGoruntule_Click(object sender, RoutedEventArgs e)
+        {
+            var button = sender as Button;
+            if (button?.Tag is int bayiId)
+            {
+                try
+                {
+                    var bayi = await _bayiRepository.BayiIdIleGetirAsync(bayiId);
+                    if (bayi != null)
                     {
-                        MessageBox.Show($"Hata: {ex.Message}", "Hata", 
-                            MessageBoxButton.OK, MessageBoxImage.Error);
+                        var detayWindow = new BayiDetayWindow(bayi);
+                        detayWindow.Owner = this;
+                        detayWindow.ShowDialog();
                     }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Hata: {ex.Message}", "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }
 
         private void dgBayiler_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-
+            // Seçim değiştiğinde yapılacak işlemler
         }
     }
 }

@@ -10,21 +10,24 @@ namespace OvrikaStokTakip.BLL
         private readonly IStokKartiRepository _stokKartiRepository;
         private readonly IStokHareketRepository _stokHareketRepository;
         private readonly IBayiStokRepository _bayiStokRepository;
+        private readonly IGirisFaturaRepository _girisFaturaRepository;
         private readonly ILoggerService _logger;
 
         public StokGirisService(
             IStokKartiRepository stokKartiRepository, 
             IStokHareketRepository stokHareketRepository, 
             IBayiStokRepository bayiStokRepository,
+            IGirisFaturaRepository girisFaturaRepository,
             ILoggerService logger)
         {
             _stokKartiRepository = stokKartiRepository;
             _stokHareketRepository = stokHareketRepository;
             _bayiStokRepository = bayiStokRepository;
+            _girisFaturaRepository = girisFaturaRepository;
             _logger = logger;
         }
 
-        public async Task<(bool Basarili, string Mesaj)> StokGirisiYapAsync(int stokKartiId, int miktar, Kullanici currentUser, int? bayiId = null, bool altUrunleriDus = true)
+        public async Task<(bool Basarili, string Mesaj)> StokGirisiYapAsync(int stokKartiId, int miktar, Kullanici currentUser, int? bayiId = null, bool altUrunleriDus = true, int? faturaId = null)
         {
             // Validation
             if (miktar <= 0)
@@ -47,29 +50,8 @@ namespace OvrikaStokTakip.BLL
                     return (false, errorMsg);
                 }
 
-                // Bayi seçimi varsa
-                if (bayiId.HasValue)
-                {
-                    // 1. Bayi stokunu artır
-                    await _bayiStokRepository.BayiStokArtirAsync(bayiId.Value, stokKartiId, miktar).ConfigureAwait(false);
-
-                    // 2. Stok kartını bayiye bağla (Eğer henüz bir bayiye bağlı değilse)
-                    if (stokKarti.BayiId == null)
-                    {
-                        stokKarti.BayiId = bayiId.Value;
-                        await _stokKartiRepository.StokKartiGuncelleAsync(stokKarti).ConfigureAwait(false);
-                    }
-
-                    // 3. Loglama (Bayi Stok Girişi)
-                    if (currentUser.KullaniciAdi != "ovrika")
-                    {
-                        await _stokHareketRepository.HareketEkleAsync(stokKarti.StokKartiId, currentUser.KullaniciId, "GIRIS", miktar, $"Bayi Stok Girişi (Bayi ID: {bayiId})").ConfigureAwait(false);
-                    }
-
-                    var bayiSuccessMsg = $"Ürün başarıyla bayiye eklendi. (Bayi ID: {bayiId})";
-                    _logger.LogInformation($"Bayi stok girişi tamamlandı - StokKartiId: {stokKartiId}, BayiId: {bayiId}, Miktar: {miktar}");
-                    return (true, bayiSuccessMsg);
-                }
+                // Bayi ID belirleme (null ise Ana Depo = 0)
+                int hedefBayiId = bayiId ?? 0;
 
                 // Ana ürün kontrolü (ust_urun_stok_kodu NULL veya boş ise ana ürün)
                 if (stokKarti.AnaUrunMu && altUrunleriDus)
@@ -77,79 +59,93 @@ namespace OvrikaStokTakip.BLL
                     // Bu ana ürünün alt ürünlerini kontrol et
                     var altUrunler = await _stokKartiRepository.AltUrunleriGetirAsync(stokKarti.StokKodu).ConfigureAwait(false);
                     
-                    if (altUrunler.Count == 0)
+                    if (altUrunler.Count > 0)
                     {
-                        // Alt ürün yoksa direkt stok artır
-                        stokKarti.StokMiktari += miktar;
-                        await _stokKartiRepository.StokKartiGuncelleAsync(stokKarti).ConfigureAwait(false);
+                        // Alt ürünlerin yeterli olup olmadığını kontrol et
+                        var eksikUrunler = new List<string>();
                         
-                        // Loglama
-                        if (currentUser.KullaniciAdi != "ovrika")
+                        foreach (var altUrun in altUrunler)
                         {
-                            await _stokHareketRepository.HareketEkleAsync(stokKarti.StokKartiId, currentUser.KullaniciId, "GIRIS", miktar, "Stok Girişi (Ana Ürün)").ConfigureAwait(false);
-                        }
-
-                        var successMsg = $"Stok girişi başarıyla yapıldı. Yeni stok miktarı: {stokKarti.StokMiktari}";
-                        _logger.LogInformation($"Ana ürün stok girişi tamamlandı - StokKartiId: {stokKartiId}, Yeni Miktar: {stokKarti.StokMiktari}");
-                        return (true, successMsg);
-                    }
-
-                    // Alt ürünlerin yeterli olup olmadığını kontrol et
-                    var eksikUrunler = new List<string>();
-                    
-                    foreach (var altUrun in altUrunler)
-                    {
-                        // Gerekli toplam miktar = gerekli_adet * ana_urun_miktar
-                        var gerekliToplamMiktar = altUrun.GerekliAdet * miktar;
-                        
-                    if (altUrun.StokMiktari < gerekliToplamMiktar)
-                    {
-                        eksikUrunler.Add($"{altUrun.StokAdi} (Gerekli: {gerekliToplamMiktar} adet, Mevcut: {altUrun.StokMiktari} adet - Her birim için {altUrun.GerekliAdet} adet)");
-                        _logger.LogWarning($"Yetersiz stok tespit edildi - AltÜrün: {altUrun.StokAdi}, Gerekli: {gerekliToplamMiktar}, Mevcut: {altUrun.StokMiktari}");
-                    }
-                    }
-                    
-                    if (eksikUrunler.Count > 0)
-                    {
-                        var errorMsg = $"Ana ürün için yeterli alt ürün bulunmamaktadır.\n\nEksik Ürünler:\n{string.Join("\n", eksikUrunler)}";
-                        _logger.LogWarning($"Stok girişi başarısız - Yetersiz alt ürün: {errorMsg}");
-                        throw new YetersizStokException(errorMsg, stokKartiId, miktar, stokKarti.StokMiktari);
-                    }
-
-                    // Alt ürünlerden stok düş (gerekli_adet kadar)
-                    foreach (var altUrun in altUrunler)
-                    {
-                        var dusulecekMiktar = altUrun.GerekliAdet * miktar;
-                        altUrun.StokMiktari -= dusulecekMiktar;
-                        
-                        if (altUrun.StokMiktari < 0)
-                        {
-                            altUrun.StokMiktari = 0;
+                            // Gerekli toplam miktar = gerekli_adet * ana_urun_miktar
+                            var gerekliToplamMiktar = altUrun.GerekliAdet * miktar;
+                            
+                            // BayiStok tablosundan mevcut miktarı al
+                            var bayiStok = await _bayiStokRepository.BayiStokGetirAsync(hedefBayiId, altUrun.StokKartiId);
+                            var mevcutMiktar = bayiStok?.Miktar ?? 0;
+                            
+                            if (mevcutMiktar < gerekliToplamMiktar)
+                            {
+                                eksikUrunler.Add($"{altUrun.StokAdi} (Gerekli: {gerekliToplamMiktar} adet, Mevcut: {mevcutMiktar} adet - Her birim için {altUrun.GerekliAdet} adet)");
+                                _logger.LogWarning($"Yetersiz stok tespit edildi - AltÜrün: {altUrun.StokAdi}, Gerekli: {gerekliToplamMiktar}, Mevcut: {mevcutMiktar}");
+                            }
                         }
                         
-                        await _stokKartiRepository.StokKartiGuncelleAsync(altUrun).ConfigureAwait(false);
-
-                        // Loglama (Alt ürün düşüşü)
-                        if (currentUser.KullaniciAdi != "ovrika")
+                        if (eksikUrunler.Count > 0)
                         {
-                            await _stokHareketRepository.HareketEkleAsync(altUrun.StokKartiId, currentUser.KullaniciId, "CIKIS", dusulecekMiktar, $"Ana Ürün Üretimi İçin Düşüş: {stokKarti.StokAdi}").ConfigureAwait(false);
+                            var errorMsg = $"Ana ürün için yeterli alt ürün bulunmamaktadır.\n\nEksik Ürünler:\n{string.Join("\n", eksikUrunler)}";
+                            _logger.LogWarning($"Stok girişi başarısız - Yetersiz alt ürün: {errorMsg}");
+                            
+                            // Mevcut miktar için BayiStok'tan al
+                            var mevcutStok = await _bayiStokRepository.BayiStokGetirAsync(hedefBayiId, stokKartiId);
+                            throw new YetersizStokException(errorMsg, stokKartiId, miktar, mevcutStok?.Miktar ?? 0);
+                        }
+
+                        // Alt ürünlerden stok düş (gerekli_adet kadar)
+                        // BayiStokAzaltAsync zaten stok_hareketleri tablosuna kayıt ekliyor, tekrar eklemeye gerek yok
+                        foreach (var altUrun in altUrunler)
+                        {
+                            var dusulecekMiktar = altUrun.GerekliAdet * miktar;
+                            await _bayiStokRepository.BayiStokAzaltAsync(hedefBayiId, altUrun.StokKartiId, dusulecekMiktar).ConfigureAwait(false);
                         }
                     }
                 }
 
-                // Ana ürün stok miktarını artır
-                stokKarti.StokMiktari += miktar;
-                await _stokKartiRepository.StokKartiGuncelleAsync(stokKarti).ConfigureAwait(false);
-
-                // Loglama
-                if (currentUser.KullaniciAdi != "ovrika")
+                // Fatura oluştur veya mevcut faturayı kullan
+                int kullanilacakFaturaId;
+                string faturaNo;
+                
+                if (faturaId.HasValue)
                 {
-                    await _stokHareketRepository.HareketEkleAsync(stokKarti.StokKartiId, currentUser.KullaniciId, "GIRIS", miktar, "Stok Girişi").ConfigureAwait(false);
+                    // Mevcut faturayı kullan
+                    kullanilacakFaturaId = faturaId.Value;
+                    var mevcutFatura = await _girisFaturaRepository.FaturaIdIleGetirAsync(kullanilacakFaturaId);
+                    faturaNo = mevcutFatura?.FaturaNo ?? "Bilinmiyor";
+                }
+                else
+                {
+                    // Yeni fatura oluştur
+                    faturaNo = await _girisFaturaRepository.YeniFaturaNoOlusturAsync(hedefBayiId);
+                    var fatura = new GirisFatura
+                    {
+                        BayiId = hedefBayiId,
+                        FaturaNo = faturaNo,
+                        FaturaTarihi = DateTime.Now
+                    };
+                    
+                    kullanilacakFaturaId = await _girisFaturaRepository.FaturaEkleAsync(fatura);
                 }
 
-                var successMsg2 = $"Stok girişi başarıyla yapıldı. Yeni stok miktarı: {stokKarti.StokMiktari}";
-                _logger.LogInformation($"Stok girişi tamamlandı - StokKartiId: {stokKartiId}, Yeni Miktar: {stokKarti.StokMiktari}");
-                return (true, successMsg2);
+                // Fatura detayı ekle (birim fiyat 0 olarak kaydediliyor, gerekirse UI'dan alınabilir)
+                var faturaDetay = new FaturaDetay
+                {
+                    FaturaId = kullanilacakFaturaId,
+                    StokKartiId = stokKartiId,
+                    Miktar = miktar,
+                    BirimFiyat = 0 // Varsayılan değer, gerekirse parametre olarak eklenebilir
+                };
+                await _girisFaturaRepository.FaturaDetayEkleAsync(faturaDetay);
+
+                // Stok miktarını BayiStok tablosunda artır
+                // BayiStokArtirAsync zaten stok_hareketleri tablosuna kayıt ekliyor, referans belge bilgisi ile
+                await _bayiStokRepository.BayiStokArtirAsync(hedefBayiId, stokKartiId, miktar, kullanilacakFaturaId, "FATURA").ConfigureAwait(false);
+
+                // Güncel stok miktarını al
+                var guncelStok = await _bayiStokRepository.BayiStokGetirAsync(hedefBayiId, stokKartiId);
+                var yeniMiktar = guncelStok?.Miktar ?? miktar;
+
+                var successMsg = $"Stok girişi başarıyla yapıldı. Fatura No: {faturaNo}, Yeni stok miktarı: {yeniMiktar}";
+                _logger.LogInformation($"Stok girişi tamamlandı - StokKartiId: {stokKartiId}, FaturaId: {kullanilacakFaturaId}, Yeni Miktar: {yeniMiktar}");
+                return (true, successMsg);
             }
             catch (StokTakipException ex)
             {

@@ -1,0 +1,211 @@
+<Window x:Class="OvrikaStokTakip.Windows.KullaniciDetayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Kullanıcı Detayı" 
+        Height="520" Width="500"
+        WindowStartupLocation="CenterOwner"
+        Background="#F5F5F5"
+        ResizeMode="NoResize"
+        Icon="/Images/OvrikaLogo.png">
+    <Window.Resources>
+        <SolidColorBrush x:Key="AccentBrush" Color="#673AB7" />
+        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#424242" />
+        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#757575" />
+        <SolidColorBrush x:Key="CardBackground" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="BorderBrush" Color="#E0E0E0" />
+    </Window.Resources>
+    
+    <Grid Margin="15">
+        <Border Background="{StaticResource CardBackground}" 
+               CornerRadius="8" 
+               Padding="25"
+               BorderBrush="{StaticResource BorderBrush}"
+               BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                
+                <!-- Header -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,20">
+                    <Border Background="#EDE7F6" 
+                           CornerRadius="25" 
+                           Width="50" Height="50"
+                           Margin="0,0,15,0">
+                        <TextBlock Text="👤" 
+                                  FontSize="24" 
+                                  HorizontalAlignment="Center" 
+                                  VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Name="txtBaslik" 
+                                  Text="Kullanıcı Detayı" 
+                                  FontSize="18" 
+                                  FontWeight="Bold"
+                                  Foreground="{StaticResource AccentBrush}"/>
+                        <TextBlock Text="Kullanıcı bilgilerini görüntülüyorsunuz" 
+                                  FontSize="12" 
+                                  Foreground="{StaticResource SecondaryTextBrush}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Details -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <Grid Margin="0,5,0,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="130"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Ad Soyad -->
+                        <TextBlock Grid.Row="0" Grid.Column="0" 
+                                  Text="Ad Soyad" 
+                                  FontSize="13"
+                                  Foreground="{StaticResource SecondaryTextBrush}"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,0,12"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" 
+                                  Name="txtAdSoyad"
+                                  FontSize="14"
+                                  FontWeight="SemiBold"
+                                  Foreground="{StaticResource PrimaryTextBrush}"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,0,12"/>
+
+                        <!-- Kullanıcı Adı -->
+                        <TextBlock Grid.Row="1" Grid.Column="0" 
+                                  Text="Kullanıcı Adı" 
+                                  FontSize="13"
+                                  Foreground="{StaticResource SecondaryTextBrush}"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,0,12"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" 
+                                  Name="txtKullaniciAdi"
+                                  FontSize="14"
+                                  Foreground="{StaticResource PrimaryTextBrush}"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,0,12"/>
+
+                        <!-- Telefon -->
+                        <TextBlock Grid.Row="2" Grid.Column="0" 
+                                  Text="Telefon" 
+                                  FontSize="13"
+                                  Foreground="{StaticResource SecondaryTextBrush}"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,0,12"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" 
+                                  Name="txtTelefon"
+                                  FontSize="14"
+                                  Foreground="#1976D2"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,0,12"/>
+
+                        <!-- E-posta -->
+                        <TextBlock Grid.Row="3" Grid.Column="0" 
+                                  Text="E-posta" 
+                                  FontSize="13"
+                                  Foreground="{StaticResource SecondaryTextBrush}"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,0,12"/>
+                        <TextBlock Grid.Row="3" Grid.Column="1" 
+                                  Name="txtEposta"
+                                  FontSize="14"
+                                  Foreground="#388E3C"
+                                  TextWrapping="Wrap"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,0,12"/>
+
+                        <!-- Bayi -->
+                        <TextBlock Grid.Row="4" Grid.Column="0" 
+                                  Text="Bayi" 
+                                  FontSize="13"
+                                  Foreground="{StaticResource SecondaryTextBrush}"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,0,12"/>
+                        <TextBlock Grid.Row="4" Grid.Column="1" 
+                                  Name="txtBayiAdi"
+                                  FontSize="14"
+                                  Foreground="#388E3C"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,0,12"/>
+
+                        <!-- Rol -->
+                        <TextBlock Grid.Row="5" Grid.Column="0" 
+                                  Text="Rol" 
+                                  FontSize="13"
+                                  Foreground="{StaticResource SecondaryTextBrush}"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,0,12"/>
+                        <Border Grid.Row="5" Grid.Column="1" 
+                               Name="rolBorder"
+                               CornerRadius="12"
+                               Padding="12,6"
+                               HorizontalAlignment="Left"
+                               VerticalAlignment="Center"
+                               Margin="0,0,0,12">
+                            <TextBlock Name="txtRol"
+                                      FontSize="13"
+                                      FontWeight="SemiBold"
+                                      HorizontalAlignment="Center"/>
+                        </Border>
+
+                        <!-- Durum -->
+                        <TextBlock Grid.Row="6" Grid.Column="0" 
+                                  Text="Durum" 
+                                  FontSize="13"
+                                  Foreground="{StaticResource SecondaryTextBrush}"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,0,12"/>
+                        <TextBlock Grid.Row="6" Grid.Column="1" 
+                                  Name="txtDurum"
+                                  FontSize="14"
+                                  FontWeight="SemiBold"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,0,12"/>
+
+                        <!-- Oluşturulma Tarihi -->
+                        <TextBlock Grid.Row="7" Grid.Column="0" 
+                                  Text="Kayıt Tarihi" 
+                                  FontSize="13"
+                                  Foreground="{StaticResource SecondaryTextBrush}"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,0,12"/>
+                        <TextBlock Grid.Row="7" Grid.Column="1" 
+                                  Name="txtOlusturulmaTarihi"
+                                  FontSize="14"
+                                  Foreground="{StaticResource PrimaryTextBrush}"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,0,12"/>
+
+                        <!-- Son Login -->
+                        <TextBlock Grid.Row="8" Grid.Column="0" 
+                                  Text="Son Giriş" 
+                                  FontSize="13"
+                                  Foreground="{StaticResource SecondaryTextBrush}"
+                                  VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="8" Grid.Column="1" 
+                                  Name="txtSonLogin"
+                                  FontSize="14"
+                                  Foreground="{StaticResource PrimaryTextBrush}"
+                                  VerticalAlignment="Center"/>
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

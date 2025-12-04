@@ -5,50 +5,56 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="Kullanıcı Yönetimi" 
-        Height="700" Width="1100"
+        Height="750" Width="1200"
         WindowStartupLocation="CenterOwner"
-        Background="{StaticResource BackgroundColor}"
-        ResizeMode="CanResize"
+        Background="#F5F5F5"
         Icon="/Images/OvrikaLogo.png">
     <Window.Resources>
-        <!-- Fade In Animation -->
-        <Storyboard x:Key="FadeInAnimation">
-            <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                           From="0" To="1" Duration="0:0:0.3"/>
-        </Storyboard>
+        <SolidColorBrush x:Key="AccentBrush" Color="#673AB7" />
+        <SolidColorBrush x:Key="SuccessBrush" Color="#4CAF50" />
+        <SolidColorBrush x:Key="DangerBrush" Color="#E53935" />
+        <SolidColorBrush x:Key="InfoBrush" Color="#2196F3" />
+        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#424242" />
+        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#757575" />
+        <SolidColorBrush x:Key="CardBackground" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="BorderBrush" Color="#E0E0E0" />
     </Window.Resources>
     
-    <Window.Triggers>
-        <EventTrigger RoutedEvent="Window.Loaded">
-            <BeginStoryboard Storyboard="{StaticResource FadeInAnimation}"/>
-        </EventTrigger>
-    </Window.Triggers>
-
-    
-    <Grid Margin="25">
+    <Grid Margin="20">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Header Section -->
-        <Grid Grid.Row="0" Margin="0,0,0,20">
+        <!-- Header ve Action Buttons -->
+        <Border Grid.Row="0" 
+                Background="{StaticResource CardBackground}" 
+                CornerRadius="8" 
+                Padding="20"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="1"
+                Margin="0,0,0,15">
+            <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             
-            <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                <TextBlock Style="{StaticResource OvrikaTitleText}"
-                          Margin="0,0,0,5">
-                    <Run Text="👥" FontSize="28"/>
-                    <Run Text="Kullanıcı Yönetimi"/>
-                </TextBlock>
+                <!-- Başlık -->
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="👥 Kullanıcı Yönetimi" 
+                              FontSize="24" 
+                              FontWeight="Bold"
+                              Foreground="{StaticResource AccentBrush}"
+                              Margin="0,0,0,5"/>
                 <TextBlock Text="Sistem kullanıcılarını yönetin ve izinleri kontrol edin" 
-                          Style="{StaticResource OvrikaSubtitleText}"/>
+                              FontSize="14" 
+                              Foreground="{StaticResource SecondaryTextBrush}"/>
             </StackPanel>
             
+                <!-- Action Button -->
             <Button Grid.Column="1" 
                    Name="btnYeniKullanici" 
                    Content="➕  Yeni Kullanıcı Ekle" 
@@ -58,17 +64,24 @@
                    Height="45"
                    FontSize="15"/>
         </Grid>
+        </Border>
 
         <!-- Stats Cards Section -->
-        <Grid Grid.Row="1" Margin="0,0,0,20">
+        <Grid Grid.Row="1" Margin="0,0,0,15">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             
-            <!-- Total Users Card -->
-            <Border Grid.Column="0" Style="{StaticResource OvrikaCard}" Margin="0,0,10,0">
+            <!-- Total Kullanıcı Card -->
+            <Border Grid.Column="0" 
+                    Background="{StaticResource CardBackground}" 
+                    CornerRadius="8" 
+                    Padding="20"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    Margin="0,0,8,0">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -78,17 +91,17 @@
                     <StackPanel Grid.Column="0">
                         <TextBlock Text="Toplam Kullanıcı" 
                                   FontSize="13" 
-                                  Foreground="{StaticResource TextSecondaryColor}"
+                                  Foreground="{StaticResource SecondaryTextBrush}"
                                   Margin="0,0,0,8"/>
                         <TextBlock Name="txtToplamKullanici"
                                   Text="0" 
                                   FontSize="28" 
                                   FontWeight="Bold"
-                                  Foreground="{StaticResource PrimaryColor}"/>
+                                  Foreground="{StaticResource AccentBrush}"/>
                     </StackPanel>
                     
                     <Border Grid.Column="1" 
-                           Background="{StaticResource PrimaryLightColor}"
+                           Background="#EDE7F6"
                            CornerRadius="12"
                            Width="50" Height="50"
                            VerticalAlignment="Center">
@@ -100,8 +113,14 @@
                 </Grid>
             </Border>
             
-            <!-- Admin Users Card -->
-            <Border Grid.Column="1" Style="{StaticResource OvrikaCard}" Margin="5,0">
+            <!-- Admin Kullanıcılar Card -->
+            <Border Grid.Column="1" 
+                    Background="{StaticResource CardBackground}" 
+                    CornerRadius="8" 
+                    Padding="20"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    Margin="4,0">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -111,13 +130,13 @@
                     <StackPanel Grid.Column="0">
                         <TextBlock Text="Admin Kullanıcılar" 
                                   FontSize="13" 
-                                  Foreground="{StaticResource TextSecondaryColor}"
+                                  Foreground="{StaticResource SecondaryTextBrush}"
                                   Margin="0,0,0,8"/>
                         <TextBlock Name="txtAdminKullanici"
                                   Text="0" 
                                   FontSize="28" 
                                   FontWeight="Bold"
-                                  Foreground="{StaticResource DangerColor}"/>
+                                  Foreground="{StaticResource DangerBrush}"/>
                     </StackPanel>
                     
                     <Border Grid.Column="1" 
@@ -133,8 +152,14 @@
                 </Grid>
             </Border>
             
-            <!-- Active Users Card -->
-            <Border Grid.Column="2" Style="{StaticResource OvrikaCard}" Margin="10,0,0,0">
+            <!-- Bayi Kullanıcılar Card -->
+            <Border Grid.Column="2" 
+                    Background="{StaticResource CardBackground}" 
+                    CornerRadius="8" 
+                    Padding="20"
+                    BorderBrush="{StaticResource BorderBrush}"
+                    BorderThickness="1"
+                    Margin="8,0,0,0">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -144,13 +169,13 @@
                     <StackPanel Grid.Column="0">
                         <TextBlock Text="Bayi Kullanıcılar" 
                                   FontSize="13" 
-                                  Foreground="{StaticResource TextSecondaryColor}"
+                                  Foreground="{StaticResource SecondaryTextBrush}"
                                   Margin="0,0,0,8"/>
                         <TextBlock Name="txtBayiKullanici"
                                   Text="0" 
                                   FontSize="28" 
                                   FontWeight="Bold"
-                                  Foreground="{StaticResource SuccessColor}"/>
+                                  Foreground="{StaticResource SuccessBrush}"/>
                     </StackPanel>
                     
                     <Border Grid.Column="1" 
@@ -167,75 +192,285 @@
             </Border>
         </Grid>
 
-        <!-- DataGrid Section -->
-        <Border Grid.Row="2" Style="{StaticResource OvrikaCard}">
+        <!-- Search Section -->
+        <Border Grid.Row="2" 
+                Background="{StaticResource CardBackground}" 
+                CornerRadius="8" 
+                Padding="20"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="1"
+                Margin="0,0,0,15">
             <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-                <!-- DataGrid Header -->
-                <TextBlock Grid.Row="0" 
-                          Text="📋 Kullanıcı Listesi"
-                          FontSize="16"
-                          FontWeight="SemiBold"
-                          Foreground="{StaticResource TextPrimaryColor}"
-                          Margin="0,0,0,15"/>
+                <!-- Arama Kutusu -->
+                <Border Grid.Column="0"
+                       BorderBrush="{StaticResource BorderBrush}"
+                       BorderThickness="1"
+                       CornerRadius="4"
+                       Background="White"
+                       Height="40">
+                    <Grid>
+                        <TextBlock Text="🔍 Kullanıcı ara (Ad Soyad, Kullanıcı Adı, Bayi Adı)..." 
+                                  Foreground="#999999" 
+                                  FontSize="13"
+                                  VerticalAlignment="Center"
+                                  Margin="12,0,0,0"
+                                  IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=txtArama}" Value="">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBox Name="txtArama"
+                                FontSize="14"
+                                VerticalContentAlignment="Center"
+                                Padding="12,0"
+                                BorderThickness="0"
+                                Background="Transparent"/>
+                    </Grid>
+                </Border>
+                
+                <!-- Yenile Butonu -->
+                <Button Grid.Column="1" 
+                       Content="🔄  Yenile"
+                       Style="{StaticResource OvrikaSecondaryButton}"
+                       Margin="10,0,0,0"
+                       Width="120"
+                       Click="BtnYenile_Click"/>
+            </Grid>
+        </Border>
 
-                <!-- DataGrid -->
-                <DataGrid Name="dgKullanicilar"
-                         Grid.Row="1"
+        <!-- DataGrid Section -->
+        <Border Grid.Row="3" 
+                Background="{StaticResource CardBackground}" 
+                CornerRadius="8" 
+                Padding="0"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="1">
+            <DataGrid x:Name="dgKullanicilar" 
                      AutoGenerateColumns="False"
                      IsReadOnly="True"
-                     SelectionMode="Single"
-                     HeadersVisibility="All"
-                     GridLinesVisibility="All"
-                     HorizontalGridLinesBrush="#757575"
-                     VerticalGridLinesBrush="#757575"
-                     BorderThickness="1"
-                     BorderBrush="#757575"
-                     CanUserAddRows="False"
-                     CanUserResizeRows="False"
+                      GridLinesVisibility="None"
+                      HeadersVisibility="Column"
                      CanUserResizeColumns="True"
                      CanUserSortColumns="True"
-                     AlternatingRowBackground="#FAFAFA"
-                     Background="White"
+                      SelectionMode="Single"
+                      Background="Transparent"
+                      RowBackground="White"
+                      AlternatingRowBackground="#F8FAFC"
+                      BorderThickness="0"
                      FontSize="13"
-                     RowHeight="50">
+                      RowHeight="52"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      CanUserReorderColumns="False"
+                      CanUserResizeRows="False"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Auto">
+                
+                <!-- Column Header Style -->
+                <DataGrid.ColumnHeaderStyle>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="#673AB7"/>
+                        <Setter Property="Foreground" Value="White"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                        <Setter Property="FontSize" Value="14"/>
+                        <Setter Property="Height" Value="45"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                        <Setter Property="Padding" Value="15,0,10,0"/>
+                        <Setter Property="BorderThickness" Value="0,0,1,0"/>
+                        <Setter Property="BorderBrush" Value="#7E57C2"/>
+                        <Setter Property="Cursor" Value="Hand"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="DataGridColumnHeader">
+                                    <Border x:Name="HeaderBorder"
+                                           Background="{TemplateBinding Background}"
+                                           BorderBrush="{TemplateBinding BorderBrush}"
+                                           BorderThickness="{TemplateBinding BorderThickness}"
+                                           Padding="{TemplateBinding Padding}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <ContentPresenter Grid.Column="0" 
+                                                             VerticalAlignment="Center"
+                                                             HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                                            <Path x:Name="SortArrow"
+                                                  Grid.Column="1"
+                                                  Visibility="Collapsed"
+                                                  Fill="White"
+                                                  Margin="5,0,5,0"
+                                                  VerticalAlignment="Center"
+                                                  RenderTransformOrigin="0.5,0.5"/>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="SortDirection" Value="Ascending">
+                                            <Setter TargetName="SortArrow" Property="Visibility" Value="Visible"/>
+                                            <Setter TargetName="SortArrow" Property="Data" Value="M 0 6 L 4 0 L 8 6 Z"/>
+                                        </Trigger>
+                                        <Trigger Property="SortDirection" Value="Descending">
+                                            <Setter TargetName="SortArrow" Property="Visibility" Value="Visible"/>
+                                            <Setter TargetName="SortArrow" Property="Data" Value="M 0 0 L 4 6 L 8 0 Z"/>
+                                        </Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="HeaderBorder" Property="Background" Value="#7E57C2"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </DataGrid.ColumnHeaderStyle>
+                
+                <!-- Cell Style -->
+                <DataGrid.CellStyle>
+                    <Style TargetType="DataGridCell">
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                        <Setter Property="Padding" Value="0"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="DataGridCell">
+                                    <Border Background="{TemplateBinding Background}"
+                                           BorderBrush="{TemplateBinding BorderBrush}"
+                                           BorderThickness="0"
+                                           Padding="15,0,10,0">
+                                        <ContentPresenter VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#EDE7F6"/>
+                                <Setter Property="Foreground" Value="#4527A0"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.CellStyle>
+                
+                <!-- Row Style -->
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow">
+                        <Setter Property="BorderBrush" Value="#E8E8E8"/>
+                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#F3E5F5"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#EDE7F6"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.RowStyle>
+                
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="ID" Binding="{Binding KullaniciId}" Width="80">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="FontWeight" Value="Bold"/>
-                                <Setter Property="Foreground" Value="{StaticResource PrimaryColor}"/>
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
-                    
-                    <DataGridTextColumn Header="Kullanıcı Adı" Binding="{Binding KullaniciAdi}" Width="*" MinWidth="200">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="FontWeight" Value="SemiBold"/>
-                                <Setter Property="FontSize" Value="14"/>
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
-                    
-                    <DataGridTextColumn Header="Bayi ID" Binding="{Binding BayiId}" Width="100">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Foreground" Value="{StaticResource TextSecondaryColor}"/>
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
-                    
-                    <DataGridTemplateColumn Header="Rol" Width="150">
+                    <!-- ID Column -->
+                    <DataGridTemplateColumn Header="ID" Width="60" SortMemberPath="KullaniciId" CanUserSort="True">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <Border>
+                                <TextBlock Text="{Binding KullaniciId}" 
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Center"
+                                          FontWeight="Bold"
+                                          FontSize="14"
+                                          Foreground="#673AB7"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    
+                    <!-- Ad Soyad Column -->
+                    <DataGridTemplateColumn Header="Ad Soyad" Width="*" MinWidth="150" SortMemberPath="AdSoyad" CanUserSort="True">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding AdSoyad, TargetNullValue='-'}" 
+                                          VerticalAlignment="Center"
+                                          FontWeight="SemiBold"
+                                          FontSize="14"
+                                          Foreground="#212121"
+                                          TextTrimming="CharacterEllipsis"
+                                          ToolTip="{Binding AdSoyad}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    
+                    <!-- Kullanıcı Adı Column -->
+                    <DataGridTemplateColumn Header="Kullanıcı Adı" Width="130" SortMemberPath="KullaniciAdi" CanUserSort="True">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding KullaniciAdi}" 
+                                          VerticalAlignment="Center"
+                                          FontSize="14"
+                                          Foreground="#757575"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    
+                    <!-- Telefon Column -->
+                    <DataGridTemplateColumn Header="📞 Telefon" Width="120" SortMemberPath="Telefon" CanUserSort="True">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Telefon, TargetNullValue='-'}" 
+                                          VerticalAlignment="Center"
+                                          FontSize="14"
+                                          Foreground="#1976D2"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    
+                    <!-- Eposta Column -->
+                    <DataGridTemplateColumn Header="✉️ E-posta" Width="180" SortMemberPath="Eposta" CanUserSort="True">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Eposta, TargetNullValue='-'}" 
+                                          VerticalAlignment="Center"
+                                          FontSize="14"
+                                          Foreground="#388E3C"
+                                          TextTrimming="CharacterEllipsis"
+                                          ToolTip="{Binding Eposta}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    
+                    <!-- Bayi Adı Column -->
+                    <DataGridTemplateColumn Header="🏪 Bayi" Width="150" SortMemberPath="BayiAdi" CanUserSort="True">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding BayiAdi, TargetNullValue='-'}" 
+                                          VerticalAlignment="Center"
+                                          FontSize="14"
+                                          Foreground="#FF6F00"
+                                          TextTrimming="CharacterEllipsis"
+                                          ToolTip="{Binding BayiAdi}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    
+                    <!-- Rol Column -->
+                    <DataGridTemplateColumn Header="Rol" Width="110" SortMemberPath="RolId" CanUserSort="True">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border CornerRadius="12"
+                                       Padding="10,5"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center">
                                     <Border.Style>
-                                        <Style TargetType="Border" BasedOn="{StaticResource OvrikaBadge}">
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="#E8F5E9"/>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding RolId}" Value="1">
                                                     <Setter Property="Background" Value="#FFEBEE"/>
@@ -252,6 +487,8 @@
                                     <TextBlock FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="🏪 Bayi"/>
+                                                <Setter Property="Foreground" Value="#2E7D32"/>
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding RolId}" Value="1">
                                                         <Setter Property="Text" Value="⚡ Admin"/>
@@ -274,39 +511,49 @@
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
                     
-                    <DataGridTemplateColumn Header="İşlemler" Width="150">
+                    <!-- Durum Column -->
+                    <DataGridTemplateColumn Header="Durum" Width="90" SortMemberPath="Aktif" CanUserSort="True">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding AktifDurum}" 
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Center"
+                                          FontSize="13"
+                                          FontWeight="SemiBold"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    
+                    <!-- İşlemler Column -->
+                    <DataGridTemplateColumn Header="İşlemler" Width="160" CanUserSort="False">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" 
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center">
-                                    <Button Content="✏️" 
-                                           Click="BtnDuzenle_Click" 
-                                           Tag="{Binding KullaniciId}"
-                                           Background="#2196F3"
-                                           Foreground="White"
-                                           Width="30"
-                                           Height="28"
-                                           Padding="0"
-                                           FontSize="13"
-                                           FontWeight="SemiBold"
-                                           BorderThickness="0"
-                                           Cursor="Hand"
-                                           Margin="0,0,8,0"
-                                           ToolTip="Düzenle">
+                                    <!-- Görüntüle Butonu -->
+                                    <Button Tag="{Binding KullaniciId}"
+                                            Click="BtnGoruntule_Click"
+                                            Width="36" Height="32" 
+                                            Margin="0,0,6,0"
+                                            ToolTip="Görüntüle"
+                                            Cursor="Hand">
                                         <Button.Style>
                                             <Style TargetType="Button">
                                                 <Setter Property="Template">
                                                     <Setter.Value>
                                                         <ControlTemplate TargetType="Button">
-                                                            <Border Background="{TemplateBinding Background}"
-                                                                   CornerRadius="4">
-                                                                <ContentPresenter HorizontalAlignment="Center" 
-                                                                                VerticalAlignment="Center"/>
+                                                            <Border x:Name="border" 
+                                                                   Background="#E3E009"
+                                                                   CornerRadius="6">
+                                                                <TextBlock Text="👁️" 
+                                                                          FontSize="14"
+                                                                          HorizontalAlignment="Center" 
+                                                                          VerticalAlignment="Center"/>
                                                             </Border>
                                                             <ControlTemplate.Triggers>
                                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                                    <Setter Property="Opacity" Value="0.8"/>
+                                                                    <Setter TargetName="border" Property="Background" Value="#D1CE11"/>
                                                                 </Trigger>
                                                             </ControlTemplate.Triggers>
                                                         </ControlTemplate>
@@ -315,32 +562,59 @@
                                             </Style>
                                         </Button.Style>
                                     </Button>
-                                    <Button Content="🗑️" 
-                                           Click="BtnSil_Click" 
-                                           Tag="{Binding KullaniciId}"
-                                           Background="#F44336"
-                                           Foreground="White"
-                                           Width="30"
-                                           Height="28"
-                                           Padding="0"
-                                           FontSize="13"
-                                           FontWeight="SemiBold"
-                                           BorderThickness="0"
-                                           Cursor="Hand"
-                                           ToolTip="Sil">
+                                    <!-- Düzenle Butonu -->
+                                    <Button Tag="{Binding KullaniciId}"
+                                           Click="BtnDuzenle_Click" 
+                                            Width="36" Height="32" 
+                                            Margin="0,0,6,0"
+                                            ToolTip="Düzenle"
+                                            Cursor="Hand">
                                         <Button.Style>
                                             <Style TargetType="Button">
                                                 <Setter Property="Template">
                                                     <Setter.Value>
                                                         <ControlTemplate TargetType="Button">
-                                                            <Border Background="{TemplateBinding Background}"
-                                                                   CornerRadius="4">
-                                                                <ContentPresenter HorizontalAlignment="Center" 
+                                                            <Border x:Name="border" 
+                                                                   Background="#2196F3"
+                                                                   CornerRadius="6">
+                                                                <TextBlock Text="✏️" 
+                                                                          FontSize="14"
+                                                                          HorizontalAlignment="Center" 
                                                                                 VerticalAlignment="Center"/>
                                                             </Border>
                                                             <ControlTemplate.Triggers>
                                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                                    <Setter Property="Opacity" Value="0.8"/>
+                                                                    <Setter TargetName="border" Property="Background" Value="#1976D2"/>
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                    <!-- Sil Butonu -->
+                                    <Button Tag="{Binding KullaniciId}"
+                                           Click="BtnSil_Click" 
+                                            Width="36" Height="32"
+                                            ToolTip="Sil"
+                                            Cursor="Hand">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="border"
+                                                                   Background="#EF5350"
+                                                                   CornerRadius="6">
+                                                                <TextBlock Text="🗑️" 
+                                                                          FontSize="14"
+                                                                          HorizontalAlignment="Center" 
+                                                                                VerticalAlignment="Center"/>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="border" Property="Background" Value="#E53935"/>
                                                                 </Trigger>
                                                             </ControlTemplate.Triggers>
                                                         </ControlTemplate>
@@ -355,8 +629,6 @@
                     </DataGridTemplateColumn>
                 </DataGrid.Columns>
                 </DataGrid>
-            </Grid>
         </Border>
     </Grid>
 </Window>
-

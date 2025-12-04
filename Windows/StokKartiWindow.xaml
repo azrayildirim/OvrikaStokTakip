@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="Stok Kartı Oluştur" 
-        Height="700" Width="700"
+        Height="700" Width="900"
         WindowStartupLocation="CenterOwner"
         Background="#F5F5F5"
         ResizeMode="NoResize"
@@ -63,32 +63,25 @@
 
                 <!-- Form -->
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                    <StackPanel>
-                        <StackPanel Margin="0,0,0,15">
-                            <TextBlock Text="Stok Kodu *" 
-                                      Foreground="{StaticResource PrimaryTextBrush}" 
-                                      FontWeight="SemiBold"
-                                      Margin="0,0,0,5"/>
-                            <TextBox Name="txtStokKodu"/>
-                        </StackPanel>
+                    <Grid Margin="0,0,20,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="15"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
 
-                        <StackPanel Margin="0,0,0,15">
-                            <TextBlock Text="Ürün Kodu" 
-                                      Foreground="{StaticResource PrimaryTextBrush}" 
-                                      FontWeight="SemiBold"
-                                      Margin="0,0,0,5"/>
-                            <TextBox Name="txtUrunKodu"/>
-                        </StackPanel>
-
-                        <StackPanel Margin="0,0,0,15">
-                            <TextBlock Text="Barkod" 
-                                      Foreground="{StaticResource PrimaryTextBrush}" 
-                                      FontWeight="SemiBold"
-                                      Margin="0,0,0,5"/>
-                            <TextBox Name="txtBarkod"/>
-                        </StackPanel>
-
-                        <StackPanel Margin="0,0,0,15">
+                        <!-- Tam Genişlik Alanlar -->
+                        <!-- Stok Adı (En Üstte) -->
+                        <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,20,15">
                             <TextBlock Text="Stok Adı *" 
                                       Foreground="{StaticResource PrimaryTextBrush}" 
                                       FontWeight="SemiBold"
@@ -109,7 +102,99 @@
                             </Grid>
                         </StackPanel>
 
-                        <StackPanel Margin="0,0,0,15">
+                        <!-- Bayi Seçimi (Zorunlu) -->
+                        <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,20,15">
+                            <TextBlock Text="Bayi/Depo *" 
+                                      Foreground="{StaticResource PrimaryTextBrush}" 
+                                      FontWeight="SemiBold"
+                                      Margin="0,0,0,5"/>
+                            <ComboBox Name="cmbBayi" 
+                                     Height="40"
+                                     FontSize="14"
+                                     DisplayMemberPath="BayiAdi"
+                                     SelectedValuePath="BayiId"
+                                     IsEditable="False"
+                                     SelectionChanged="CmbBayi_SelectionChanged"/>
+                        </StackPanel>
+
+                        <!-- Sol Sütun -->
+                        <!-- Stok Kodu -->
+                        <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,15">
+                            <TextBlock Text="Stok Kodu *" 
+                                      Foreground="{StaticResource PrimaryTextBrush}" 
+                                      FontWeight="SemiBold"
+                                      Margin="0,0,0,5"/>
+                            <TextBox Name="txtStokKodu"/>
+                        </StackPanel>
+
+                        <!-- Barkod -->
+                        <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,0,15">
+                            <TextBlock Text="Barkod" 
+                                      Foreground="{StaticResource PrimaryTextBrush}" 
+                                      FontWeight="SemiBold"
+                                      Margin="0,0,0,5"/>
+                            <TextBox Name="txtBarkod"/>
+                        </StackPanel>
+
+                        <!-- Sağ Sütun -->
+                        <!-- Ürün Kodu -->
+                        <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,15">
+                            <TextBlock Text="Ürün Kodu" 
+                                      Foreground="{StaticResource PrimaryTextBrush}" 
+                                      FontWeight="SemiBold"
+                                      Margin="0,0,0,5"/>
+                            <TextBox Name="txtUrunKodu"/>
+                        </StackPanel>
+
+                        <!-- Ürün Ailesi -->
+                        <StackPanel Grid.Row="3" Grid.Column="2" Margin="0,0,0,15">
+                            <TextBlock Text="Ürün Ailesi" 
+                                      Foreground="{StaticResource PrimaryTextBrush}" 
+                                      FontWeight="SemiBold"
+                                      Margin="0,0,0,5"/>
+                            <TextBox Name="txtUrunAile"/>
+                        </StackPanel>
+
+                        <!-- Üst Ürün Seçimi (Alt ürün ise) -->
+                        <Grid Name="panelUstUrun" 
+                              Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" 
+                              Margin="0,0,20,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="15"/>
+                                <ColumnDefinition Width="200"/>
+                            </Grid.ColumnDefinitions>
+                            
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Üst Ürün Stok Kodu (Boş bırakılırsa ana ürün olur)" 
+                                          Foreground="{StaticResource PrimaryTextBrush}" 
+                                          FontWeight="SemiBold"
+                                          Margin="0,0,0,5"/>
+                                <ComboBox Name="cmbUstUrun" 
+                                         Height="40"
+                                         FontSize="14"
+                                         IsEditable="False"
+                                         IsTextSearchEnabled="True"
+                                         TextSearch.TextPath="StokAdi"
+                                         DisplayMemberPath="StokAdi"
+                                         SelectedValuePath="StokKodu"
+                                         SelectionChanged="CmbUstUrun_SelectionChanged"/>
+                            </StackPanel>
+                            
+                            <!-- Gerekli Adet (Sadece alt ürün ise görünür) -->
+                            <StackPanel Name="panelGerekliAdet" 
+                                       Grid.Column="2"
+                                       Visibility="Collapsed">
+                                <TextBlock Text="Gerekli Adet *" 
+                                          Foreground="{StaticResource PrimaryTextBrush}" 
+                                          FontWeight="SemiBold"
+                                          Margin="0,0,0,5"/>
+                                <TextBox Name="txtGerekliAdet" Text="1"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Açıklama -->
+                        <StackPanel Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,20,15">
                             <TextBlock Text="Açıklama" 
                                       Foreground="{StaticResource PrimaryTextBrush}" 
                                       FontWeight="SemiBold"
@@ -120,40 +205,7 @@
                                     AcceptsReturn="True"
                                     VerticalScrollBarVisibility="Auto"/>
                         </StackPanel>
-
-
-
-                        <StackPanel Margin="0,0,0,15">
-                            <TextBlock Text="Stok Miktarı" 
-                                      Foreground="{StaticResource PrimaryTextBrush}" 
-                                      FontWeight="SemiBold"
-                                      Margin="0,0,0,5"/>
-                            <TextBox Name="txtStokMiktari" Text="0"/>
-                        </StackPanel>
-
-                        <!-- Üst Ürün Seçimi (Alt ürün ise) -->
-                        <StackPanel Name="panelUstUrun" Margin="0,0,0,15">
-                            <TextBlock Text="Üst Ürün Stok Kodu (Boş bırakılırsa ana ürün olur)" 
-                                      Foreground="{StaticResource PrimaryTextBrush}" 
-                                      FontWeight="SemiBold"
-                                      Margin="0,0,0,5"/>
-                            <ComboBox Name="cmbUstUrun" 
-                                     DisplayMemberPath="StokAdi"
-                                     SelectedValuePath="StokKodu"
-                                     SelectionChanged="CmbUstUrun_SelectionChanged"/>
-                        </StackPanel>
-
-                        <!-- Gerekli Adet (Sadece alt ürün ise görünür) -->
-                        <StackPanel Name="panelGerekliAdet" 
-                                   Margin="0,0,0,15"
-                                   Visibility="Collapsed">
-                            <TextBlock Text="Gerekli Adet *" 
-                                      Foreground="{StaticResource PrimaryTextBrush}" 
-                                      FontWeight="SemiBold"
-                                      Margin="0,0,0,5"/>
-                            <TextBox Name="txtGerekliAdet" Text="1"/>
-                        </StackPanel>
-                    </StackPanel>
+                    </Grid>
                 </ScrollViewer>
 
                 <!-- Buttons -->

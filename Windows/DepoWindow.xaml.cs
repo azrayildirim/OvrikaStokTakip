@@ -11,21 +11,42 @@ namespace OvrikaStokTakip.Windows
         {
             InitializeComponent();
             _kullanici = kullanici;
-            txtKullaniciAdi.Text = $"Hoş geldiniz, {kullanici.KullaniciAdi}";
+            txtKullaniciAdi.Text = $"👤 {kullanici.KullaniciAdi}";
         }
 
-        private void BtnGelenIrsaliye_Click(object sender, RoutedEventArgs e)
+        private void BtnStogaAlim_Click(object sender, RoutedEventArgs e)
         {
-            var gelenIrsaliyeWindow = new GelenIrsaliyeWindow();
-            gelenIrsaliyeWindow.Owner = this;
-            gelenIrsaliyeWindow.ShowDialog();
+            var stogaAlimWindow = new StogaAlimWindow(_kullanici);
+            stogaAlimWindow.Owner = this;
+            stogaAlimWindow.Show();
         }
 
-        private void BtnIrsaliyeListesi_Click(object sender, RoutedEventArgs e)
+        private void BtnStoktanCikis_Click(object sender, RoutedEventArgs e)
         {
-            var irsaliyeListesiWindow = new IrsaliyeListesiWindow(_kullanici);
-            irsaliyeListesiWindow.Owner = this;
-            irsaliyeListesiWindow.ShowDialog();
+            var stoktanCikisAlimWindow = new StoktanCikisAlimWindow(_kullanici);
+            stoktanCikisAlimWindow.Owner = this;
+            stoktanCikisAlimWindow.Show();
+        }
+
+        private void BtnStokListesi_Click(object sender, RoutedEventArgs e)
+        {
+            var stokListesiWindow = new StokListesiWindow();
+            stokListesiWindow.Owner = this;
+            stokListesiWindow.ShowDialog();
+        }
+
+        private void BtnGirisIrsaliyeleri_Click(object sender, RoutedEventArgs e)
+        {
+            var faturaListesiWindow = new FaturaListesiWindow();
+            faturaListesiWindow.Owner = this;
+            faturaListesiWindow.ShowDialog();
+        }
+
+        private void BtnCikisIrsaliyeleri_Click(object sender, RoutedEventArgs e)
+        {
+            var cikisFaturaListesiWindow = new CikisFaturaListesiWindow();
+            cikisFaturaListesiWindow.Owner = this;
+            cikisFaturaListesiWindow.ShowDialog();
         }
 
         private void BtnCikis_Click(object sender, RoutedEventArgs e)
@@ -40,13 +61,5 @@ namespace OvrikaStokTakip.Windows
                 this.Close();
             }
         }
-
-        private void BtnStogaAlim_Click(object sender, RoutedEventArgs e)
-        {
-            var stogaAlimWindow = new StogaAlimWindow(_kullanici);
-            stogaAlimWindow.Owner = this;
-            stogaAlimWindow.Show();
-        }
     }
 }
-

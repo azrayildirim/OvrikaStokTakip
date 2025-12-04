@@ -1,6 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
-using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using OvrikaStokTakip.DAL;
@@ -11,53 +11,26 @@ namespace OvrikaStokTakip.Windows
     public partial class BayiStokWindow : Window
     {
         private readonly IBayiStokRepository _bayiStokRepository;
-        private readonly IBayiRepository _bayiRepository;
-        private ObservableCollection<BayiStok> _bayiStoklar;
-        private ObservableCollection<Bayi> _bayiler;
+        private readonly int _bayiId;
+        private readonly string _bayiAdi;
 
-        public BayiStokWindow()
+        private readonly ObservableCollection<BayiStok> _tumStoklar;
+        private readonly ObservableCollection<BayiStok> _filtreliStoklar;
+
+        public BayiStokWindow(int bayiId, string bayiAdi)
         {
             InitializeComponent();
             _bayiStokRepository = new BayiStokRepository();
-            _bayiRepository = new BayiRepository();
-            
-            _bayiStoklar = new ObservableCollection<BayiStok>();
-            _bayiler = new ObservableCollection<Bayi>();
-            
-            dgBayiStoklar.ItemsSource = _bayiStoklar;
-            cmbBayi.ItemsSource = _bayiler;
-            
-            LoadBayiler();
-        }
+            _bayiId = bayiId;
+            _bayiAdi = bayiAdi;
 
-        private async void LoadBayiler()
-        {
-            try
-            {
-                var bayiler = await _bayiRepository.TumBayileriGetirAsync();
-                _bayiler.Clear();
-                foreach (var bayi in bayiler)
-                {
-                    _bayiler.Add(bayi);
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Bayiler yüklenirken hata oluştu: {ex.Message}", "Hata", 
-                    MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
+            _tumStoklar = new ObservableCollection<BayiStok>();
+            _filtreliStoklar = new ObservableCollection<BayiStok>();
+            dgBayiStoklar.ItemsSource = _filtreliStoklar;
 
-        private async void CmbBayi_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (cmbBayi.SelectedItem is Bayi secilenBayi)
-            {
-                await LoadBayiStoklari(secilenBayi.BayiId);
-            }
-            else
-            {
-                _bayiStoklar.Clear();
-            }
+            txtBayiAdi.Text = $"{_bayiAdi} stokları";
+
+            Loaded += async (_, __) => { await LoadBayiStoklari(_bayiId); };
         }
 
         private async Task LoadBayiStoklari(int bayiId)
@@ -65,24 +38,52 @@ namespace OvrikaStokTakip.Windows
             try
             {
                 var stoklar = await _bayiStokRepository.BayiStoklariniGetirAsync(bayiId);
-                _bayiStoklar.Clear();
+                _tumStoklar.Clear();
+                _filtreliStoklar.Clear();
+
                 foreach (var stok in stoklar)
                 {
-                    _bayiStoklar.Add(stok);
+                    _tumStoklar.Add(stok);
+                    _filtreliStoklar.Add(stok);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Bayi stokları yüklenirken hata oluştu: {ex.Message}", "Hata", 
+                MessageBox.Show($"Bayi stokları yüklenirken hata oluştu: {ex.Message}", "Hata",
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
-        private void BtnYenile_Click(object sender, RoutedEventArgs e)
+        private async void BtnYenile_Click(object sender, RoutedEventArgs e)
         {
-            if (cmbBayi.SelectedItem is Bayi secilenBayi)
+            await LoadBayiStoklari(_bayiId);
+            txtArama.Text = string.Empty;
+        }
+
+        private void TxtArama_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            var arama = txtArama.Text?.ToLower() ?? string.Empty;
+
+            _filtreliStoklar.Clear();
+
+            if (string.IsNullOrWhiteSpace(arama))
             {
-                LoadBayiStoklari(secilenBayi.BayiId);
+                foreach (var stok in _tumStoklar)
+                    _filtreliStoklar.Add(stok);
+            }
+            else
+            {
+                foreach (var stok in _tumStoklar)
+                {
+                    var stokKodu = stok.StokKarti?.StokKodu?.ToLower() ?? string.Empty;
+                    var stokAdi = stok.StokKarti?.StokAdi?.ToLower() ?? string.Empty;
+                    var barkod = stok.StokKarti?.Barkod?.ToLower() ?? string.Empty;
+
+                    if (stokKodu.Contains(arama) || stokAdi.Contains(arama) || barkod.Contains(arama))
+                    {
+                        _filtreliStoklar.Add(stok);
+                    }
+                }
             }
         }
     }
